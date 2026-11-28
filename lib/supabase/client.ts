@@ -13,5 +13,3 @@ export function getSupabase(): SupabaseClient {
   client = createClient(url, key);
   return client;
 }
-
-export const PHOTOS_BUCKET = "photos";

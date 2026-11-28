@@ -40,6 +40,7 @@ import exifr from "exifr";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { aiEnrich, sanitizeTags, timeBasedTags } from "@/lib/server/ai";
 import { geminiJson } from "@/lib/server/gemini";
+import { r2DeleteAll, r2Put, r2PublicUrl } from "@/lib/server/r2";
 import { resolveTakenAt } from "@/lib/time";
 import {
   COUNTRIES,
@@ -573,7 +574,7 @@ async function aiTitleTags(thumb: Buffer, takenAt: string | null, lat: number, l
 // Supabase
 // ---------------------------------------------------------------------------
 
-const BUCKET = "photos";
+// Image files live in Cloudflare R2: <owner>/<id>_<fingerprint>.jpg (+ _thumb.jpg)
 
 interface ExistingRow {
   id: string;
@@ -703,7 +704,6 @@ async function pruneFaces(args: Args, tripName: string): Promise<void> {
   }
 
   let removed = 0;
-  const bucket = db.storage.from(BUCKET);
   for (const p of flagged) {
     // row first (likes/comments cascade), then the files
     const { error } = await db.from("photos").delete().eq("id", p.id).eq("user_id", owner);
@@ -711,8 +711,9 @@ async function pruneFaces(args: Args, tripName: string): Promise<void> {
       console.error(`  ✖ ${p.source_key}: ${error.message}`);
       continue;
     }
-    const { error: fe } = await bucket.remove([p.storage_path, p.storage_path.replace(/\.jpg$/i, "_thumb.jpg")]);
-    if (fe) console.warn(`  ! ${p.source_key}: row deleted, files could not be removed (${fe.message})`);
+    await r2DeleteAll([p.storage_path, p.storage_path.replace(/\.jpg$/i, "_thumb.jpg")]).catch((fe: Error) =>
+      console.warn(`  ! ${p.source_key}: row deleted, files could not be removed (${fe.message})`),
+    );
     removed++;
   }
   console.log(`\nRemoved ${removed} of ${flagged.length} pins (rows + image + thumbnail files).`);
@@ -894,29 +895,31 @@ async function main() {
       const id = ex?.id ?? randomUUID();
       const mainPath = `${owner}/${id}_${fp}.jpg`;
       const thumbPath = `${owner}/${id}_${fp}_thumb.jpg`;
-      const bucket = db!.storage.from(BUCKET);
-      const opts = { contentType: "image/jpeg", cacheControl: "31536000", upsert: true };
-      const [m, t] = await Promise.all([bucket.upload(mainPath, enc.main, opts), bucket.upload(thumbPath, enc.thumb, opts)]);
-      if (m.error || t.error) {
-        await bucket.remove([mainPath, thumbPath]);
-        throw new Error(`Storage upload failed: ${(m.error ?? t.error)!.message}`);
+      // Cloudflare R2 (same keys as before)
+      const removeNew = () => r2DeleteAll([mainPath, thumbPath]).catch(() => 0);
+      try {
+        await Promise.all([r2Put(mainPath, enc.main), r2Put(thumbPath, enc.thumb)]);
+      } catch (e) {
+        await removeNew();
+        throw new Error(`Storage upload failed: ${e instanceof Error ? e.message : String(e)}`);
       }
-      const photoUrl = bucket.getPublicUrl(mainPath).data.publicUrl;
-      const thumbUrl = bucket.getPublicUrl(thumbPath).data.publicUrl;
+      const photoUrl = r2PublicUrl(mainPath);
+      const thumbUrl = r2PublicUrl(thumbPath);
       const mb = (enc.main.byteLength / 1048576).toFixed(2);
 
       if (ex) {
         // Re-edit: swap the image files only. Likes, comments, title, tags and any manual location stay.
-        const patch: Record<string, unknown> = { storage_path: mainPath, photo_url: photoUrl, thumb_url: thumbUrl, width: enc.width, height: enc.height, source_folder: sourceFolder };
+        const patch: Record<string, unknown> = { storage_provider: "r2", storage_keys: [mainPath, thumbPath], storage_path: mainPath, photo_url: photoUrl, thumb_url: thumbUrl, width: enc.width, height: enc.height, source_folder: sourceFolder };
         if (exif.make) patch.camera_make = exif.make;
         if (exif.model) patch.camera_model = exif.model;
         if (exif.lens) patch.lens = exif.lens;
         const { error } = await db!.from("photos").update(patch).eq("id", ex.id).eq("user_id", owner!);
         if (error) {
-          await bucket.remove([mainPath, thumbPath]);
+          await removeNew();
           throw new Error(`Database update failed: ${error.message}`);
         }
-        await bucket.remove([ex.storage_path, ex.storage_path.replace(/\.jpg$/i, "_thumb.jpg")]); // old files, after the row points at the new ones
+        // old files, after the row points at the new ones (same key on --force: already overwritten)
+        if (ex.storage_path !== mainPath) await r2DeleteAll([ex.storage_path, ex.storage_path.replace(/\.jpg$/i, "_thumb.jpg")]).catch(() => 0);
         stats.update++;
         console.log(`${tag} ${display}: updated in place (${mb} MB, ${enc.width}x${enc.height}, q${enc.quality})`);
         continue;
@@ -927,6 +930,8 @@ async function main() {
         user_id: owner,
         photographer_name: photographer,
         source_key: cand.key,
+        storage_provider: "r2",
+        storage_keys: [mainPath, thumbPath],
         storage_path: mainPath,
         photo_url: photoUrl,
         thumb_url: thumbUrl,
@@ -955,7 +960,7 @@ async function main() {
         is_private: false,
       });
       if (error) {
-        await bucket.remove([mainPath, thumbPath]);
+        await removeNew();
         throw new Error(`Database insert failed: ${error.message}`);
       }
       stats.new++;

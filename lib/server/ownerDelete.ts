@@ -1,10 +1,10 @@
 import "server-only";
 import { getSupabaseAdmin } from "./supabaseAdmin";
 import { r2DeleteAll } from "./r2";
+import { serverEnv } from "./env";
 import { HttpError } from "./externalPins";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const BUCKET = "photos";
 
 interface Row {
   id: string;
@@ -17,20 +17,13 @@ interface Row {
   image_urls: string[] | null;
 }
 
-/** Supabase Storage public URL → object path inside the bucket */
-function supabasePath(url: string | null): string | null {
+/** R2 public URL → object key ("pins/<id>/3.jpg", "<user_id>/<uuid>.jpg"); null for any other address */
+function r2Key(url: string | null): string | null {
   if (!url) return null;
-  const marker = `/storage/v1/object/public/${BUCKET}/`;
-  const i = url.indexOf(marker);
-  return i >= 0 ? decodeURIComponent(url.slice(i + marker.length).split("?")[0]) : null;
-}
-
-/** R2 public URL → object key ("pins/<id>/3.jpg"), independent of the public domain */
-function r2Key(url: string, pinId: string): string | null {
+  const base = serverEnv.r2PublicUrl();
+  if (!url.startsWith(`${base}/`)) return null;
   try {
-    const path = new URL(url).pathname.split("/").map(decodeURIComponent).join("/");
-    const i = path.indexOf(`pins/${pinId}/`);
-    return i >= 0 ? path.slice(i) : null;
+    return url.slice(base.length + 1).split("?")[0].split("/").map(decodeURIComponent).join("/");
   } catch {
     return null;
   }
@@ -38,13 +31,10 @@ function r2Key(url: string, pinId: string): string | null {
 
 const thumbOf = (key: string) => key.replace(/\.jpe?g$/i, "_thumb.jpg");
 
+/** All files live in Cloudflare R2. A pin from the Planner also gets its whole pins/<id>/ folder swept. */
 async function removeFiles(row: Row, keys: string[], wholePin: boolean): Promise<void> {
-  if (row.storage_provider === "r2") {
-    await r2DeleteAll(keys, wholePin ? `pins/${row.id}/` : undefined);
-  } else if (keys.length) {
-    const { error } = await getSupabaseAdmin().storage.from(BUCKET).remove(keys);
-    if (error) throw new Error(error.message);
-  }
+  const prefix = wholePin && row.storage_path?.startsWith(`pins/${row.id}/`) ? `pins/${row.id}/` : undefined;
+  if (keys.length || prefix) await r2DeleteAll(keys, prefix);
 }
 
 /**
@@ -74,10 +64,9 @@ export async function deleteOwnPhoto(
   if (!single) {
     const { error: delErr } = await db.from("photos").delete().eq("id", row.id).eq("user_id", userId);
     if (delErr) throw new HttpError(500, `Database delete failed: ${delErr.message}`);
-    const keys =
-      row.storage_provider === "r2"
-        ? row.storage_keys ?? []
-        : [row.storage_path, supabasePath(row.thumb_url), ...urls.map(supabasePath)].filter((k): k is string => Boolean(k));
+    const keys = [...(row.storage_keys ?? []), row.storage_path, r2Key(row.photo_url), r2Key(row.thumb_url), ...urls.map(r2Key)].filter(
+      (k): k is string => Boolean(k),
+    );
     await removeFiles(row, [...new Set(keys)], true).catch((e) => console.warn("[delete] files left behind", row.id, e));
     return { deleted: "photo" };
   }
@@ -87,7 +76,7 @@ export async function deleteOwnPhoto(
 
   const removedUrl = urls[idx];
   const rest = urls.filter((_, i) => i !== idx);
-  const removedKey = row.storage_provider === "r2" ? r2Key(removedUrl, row.id) : supabasePath(removedUrl);
+  const removedKey = r2Key(removedUrl);
   const removedKeys = removedKey ? [removedKey, thumbOf(removedKey)] : [];
 
   const patch: Record<string, unknown> = {
@@ -97,7 +86,7 @@ export async function deleteOwnPhoto(
   if (idx === 0) {
     // The cover went: the next image becomes the cover (and its thumbnail the pin image)
     const cover = rest[0];
-    const coverKey = row.storage_provider === "r2" ? r2Key(cover, row.id) : supabasePath(cover);
+    const coverKey = r2Key(cover);
     const coverThumbKey = coverKey ? thumbOf(coverKey) : null;
     const hasThumb = coverThumbKey && (row.storage_keys ?? []).includes(coverThumbKey);
     patch.photo_url = cover;

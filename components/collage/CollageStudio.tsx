@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Pin } from "@/lib/pins";
-import { getSupabase, PHOTOS_BUCKET } from "@/lib/supabase/client";
+import { getSupabase } from "@/lib/supabase/client";
+import { putToR2, signCollageUpload } from "@/lib/r2Upload";
 import { useMapStore } from "@/store/mapStore";
 import { collageContentLabUrl, type ContentLabFolder } from "@/lib/contentLab";
 import {
@@ -184,10 +185,13 @@ export default function CollageStudio({ pins, defaultTitle, onClose }: { pins: P
       const blob = await renderCollageBlob(items, fullOpts, "image/jpeg");
       let imageUrl: string | null = null;
       if (currentUserId) {
-        const path = `${currentUserId}/collages/${crypto.randomUUID()}.jpg`;
-        const bucket = getSupabase().storage.from(PHOTOS_BUCKET);
-        const { error } = await bucket.upload(path, blob, { contentType: "image/jpeg", cacheControl: "31536000", upsert: false });
-        if (!error) imageUrl = bucket.getPublicUrl(path).data.publicUrl;
+        try {
+          const slot = await signCollageUpload();
+          await putToR2(slot, blob);
+          imageUrl = slot.url;
+        } catch (e) {
+          console.warn("[collage] upload failed, downloading instead", e);
+        }
       }
       if (!imageUrl) downloadBlob(await renderCollageBlob(items, fullOpts, "image/png"), fileName);
       const countries = [...new Set(selected.map((p) => p.country).filter(Boolean))];

@@ -14,11 +14,9 @@ const MAX_DIMENSION = 3840;
 const QUALITY = 0.92;
 /**
  * Safety cap only, well above what q92 at 3840px produces (~3-8MB), so the library never
- * lowers quality or resolution to hit a size target. Bucket limit: migration 005 (25MB).
+ * lowers quality or resolution to hit a size target. Files are stored in Cloudflare R2.
  */
 const MAX_SIZE_MB = 24;
-/** Bucket limit before migration 005 (5MB) */
-export const LEGACY_BUCKET_LIMIT_MB = 4.9;
 
 async function readDimensions(file: Blob): Promise<{ width: number; height: number }> {
   const bmp = await createImageBitmap(file);
@@ -84,19 +82,4 @@ export async function compressImage(
   const thumb = new File([thumbBlob], name.replace(/\.jpg$/, "_thumb.jpg"), { type: "image/jpeg" });
 
   return { file: out, width, height, thumb };
-}
-
-/**
- * Fallback while the bucket still has the old 5MB limit: same resolution, quality lowered
- * only as far as needed to fit.
- */
-export async function fitLegacyLimit(file: File): Promise<File> {
-  const blob = await imageCompression(file, {
-    maxSizeMB: LEGACY_BUCKET_LIMIT_MB,
-    initialQuality: 0.9,
-    alwaysKeepResolution: true,
-    fileType: "image/jpeg",
-    useWebWorker: true,
-  });
-  return new File([blob], file.name, { type: "image/jpeg" });
 }

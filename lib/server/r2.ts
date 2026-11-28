@@ -5,6 +5,7 @@ import {
   ListObjectsV2Command,
   DeleteObjectsCommand,
 } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { serverEnv } from "./env";
 
 let client: S3Client | null = null;
@@ -27,6 +28,15 @@ function r2(): S3Client {
 
 export function r2PublicUrl(key: string): string {
   return `${serverEnv.r2PublicUrl()}/${key.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+/** One-time address the browser PUTs a file to (it must send the same Content-Type). Valid for 15 minutes. */
+export function r2PresignPut(key: string, contentType = "image/jpeg"): Promise<string> {
+  return getSignedUrl(
+    r2(),
+    new PutObjectCommand({ Bucket: serverEnv.r2Bucket(), Key: key, ContentType: contentType }),
+    { expiresIn: 900 },
+  );
 }
 
 export async function r2Put(key: string, body: Buffer, contentType = "image/jpeg"): Promise<void> {

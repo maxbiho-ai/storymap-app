@@ -18,7 +18,7 @@ export const serverEnv = {
   r2AccountId: () => required("R2_ACCOUNT_ID"),
   r2AccessKeyId: () => required("R2_ACCESS_KEY_ID"),
   r2SecretAccessKey: () => required("R2_SECRET_ACCESS_KEY"),
-  r2Bucket: () => process.env.R2_BUCKET || "storymap-photos",
+  r2Bucket: () => process.env.R2_BUCKET || process.env.R2_BUCKET_NAME || "storymap-photos",
   /** כתובת ציבורית של ה-bucket: דומיין מותאם או https://pub-xxxx.r2.dev */
   r2PublicUrl: () => required("R2_PUBLIC_URL").replace(/\/+$/, ""),
 
