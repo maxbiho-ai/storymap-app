@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getSupabase } from "@/lib/supabase/client";
 import { useMapStore } from "@/store/mapStore";
 import { BellIcon } from "./icons";
+import { TB_BASE, TB_ICON, TB_IDLE } from "@/components/ui/topbar";
 import { timeAgo } from "./CommentsSection";
 
 export interface AppNotification {
@@ -99,11 +100,11 @@ export default function NotificationsBell({ onNavigate }: Props) {
         onClick={() => setOpen((o) => !o)}
         aria-label={unread ? `Notifications (${unread} unread)` : "Notifications"}
         aria-expanded={open}
-        className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-950/80 text-white shadow-lg backdrop-blur hover:bg-neutral-900"
+        className={`relative ${TB_BASE} ${TB_IDLE} ${TB_ICON}`}
       >
-        <BellIcon />
+        <BellIcon size={16} />
         {unread > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-bold tabular-nums text-white ring-2 ring-neutral-950">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-500 px-1 text-[9px] font-bold tabular-nums text-white ring-2 ring-neutral-950">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

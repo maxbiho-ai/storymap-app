@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMapStore } from "@/store/mapStore";
 import { useSocialStore } from "@/store/socialStore";
 import { RouteIcon } from "./icons";
+import { TB_ACTIVE, TB_BASE, TB_IDLE } from "@/components/ui/topbar";
 
 /** Header: pick one of my saved lists (Favorites / trip lists) to show on the map as a route */
 export default function ListsMenu() {
@@ -39,11 +40,9 @@ export default function ListsMenu() {
         aria-expanded={open}
         aria-label="My lists"
         title="Show a saved list on the map"
-        className={`flex h-11 items-center gap-2 rounded-2xl px-3 text-sm font-medium shadow-lg backdrop-blur ${
-          active ? "bg-amber-300 text-neutral-900 hover:bg-amber-200" : "bg-neutral-950/80 text-white hover:bg-neutral-900"
-        }`}
+        className={`${TB_BASE} ${active ? TB_ACTIVE : TB_IDLE}`}
       >
-        <RouteIcon />
+        <RouteIcon size={15} />
         <span className="hidden max-w-[9rem] truncate lg:inline" dir="auto">{active ? active.name : "Lists"}</span>
       </button>
       {open && (

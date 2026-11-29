@@ -40,6 +40,14 @@ import NotificationsBell, { type AppNotification } from "@/components/social/Not
 import { useSocialStore } from "@/store/socialStore";
 import { useCollectionPhotos, googleMapsRouteUrl, GOOGLE_MAPS_MAX_STOPS } from "@/hooks/useCollectionPhotos";
 import { EMPTY_FILTERS, type Photo, type PhotoFilters } from "@/types/photo";
+import { TB_ACTIVE, TB_BASE, TB_IDLE, TB_PRIMARY } from "@/components/ui/topbar";
+import { useBookStore } from "@/store/bookStore";
+import { useBookUrl } from "@/hooks/useBookUrl";
+import { isEmptySpec, type BookSpec } from "@/lib/book";
+import BookPicker from "@/components/book/BookPicker";
+
+// The book (and its 3-D leaf) loads only when opened
+const StoryBook = dynamic(() => import("@/components/book/StoryBook"), { ssr: false });
 
 // mapbox-gl touches window: browser only
 const MapView = dynamic(() => import("@/components/map/MapView"), {
@@ -544,6 +552,30 @@ function StoryMap() {
     [map, user, profileName, refreshAccess],
   );
 
+  // 📖 StoryBook: the current search / map filters become the book; with none, pick one in the modal
+  useBookUrl();
+  const bookOpen = useBookStore((s) => s.spec !== null);
+  const bookPickerOpen = useBookStore((s) => s.pickerOpen);
+  const filteredSpec = useMemo<BookSpec | null>(() => {
+    const spec: BookSpec = {
+      q: filters.query.trim(),
+      tags: filters.tags,
+      who: filters.photographer,
+      area: filters.area,
+      country: countryFilter,
+      spot: spotFilter,
+      light: gear.light,
+      lx: gear.longExposure,
+      lens: gear.lens,
+    };
+    return isEmptySpec(spec) ? null : spec;
+  }, [filters, countryFilter, spotFilter, gear]);
+  const onBookButton = useCallback(() => {
+    const st = useBookStore.getState();
+    if (filteredSpec) st.openBook(filteredSpec);
+    else st.setPicker(true);
+  }, [filteredSpec]);
+
   const requestPick = useCallback(() => {
     setUploadOpen(true);
     startPick();
@@ -626,8 +658,8 @@ function StoryMap() {
 
       {/* Top bar */}
       {isDesktop && (
-      <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-3 p-3 md:p-4 ${pickMode || gpsEdit ? "opacity-0 [&_*]:!pointer-events-none" : ""}`}>
-        <button type="button" onClick={resetAll} aria-label="StoryMap: reset to the full map" title="Reset the view" className="pointer-events-auto hidden shrink-0 rounded-2xl bg-neutral-950/80 px-4 py-2.5 shadow-lg backdrop-blur transition hover:bg-neutral-900 md:block">
+      <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-2.5 p-3 md:p-4 ${pickMode || gpsEdit ? "opacity-0 [&_*]:!pointer-events-none" : ""}`}>
+        <button type="button" onClick={resetAll} aria-label="StoryMap: reset to the full map" title="Reset the view" className="pointer-events-auto hidden shrink-0 rounded-xl bg-neutral-950/75 px-3.5 py-2 shadow-md shadow-black/25 ring-1 ring-white/[0.08] backdrop-blur transition-colors hover:bg-neutral-900/85 md:block">
           <span className="text-sm font-black tracking-[0.25em] text-white">STORY<span className="text-amber-300">MAP</span></span>
         </button>
         <div className="pointer-events-auto min-w-0 flex-1">
@@ -637,50 +669,47 @@ function StoryMap() {
           </div>
           {filterPills}
         </div>
-        <a
-          href="/landing"
-          className="pointer-events-auto hidden h-11 shrink-0 items-center rounded-2xl bg-neutral-950/85 px-3 text-sm font-semibold text-neutral-200 shadow-lg backdrop-blur transition hover:bg-neutral-800 hover:text-white md:flex"
-        >
-          <span className="hidden xl:inline">Features &amp; Pricing</span>
-          <span className="xl:hidden">Pricing</span>
-        </a>
-        <button
-          type="button"
-          onClick={() => setRoutesGalleryOpen(true)}
-          aria-pressed={Boolean(activeRoute)}
-          className={`pointer-events-auto flex h-11 shrink-0 items-center gap-2 rounded-2xl px-3 text-sm font-semibold shadow-lg transition sm:px-4 ${
-            activeRoute ? "bg-white text-neutral-900 hover:bg-neutral-200" : "bg-neutral-950/85 text-white ring-1 ring-sky-300/60 backdrop-blur hover:bg-neutral-800"
-          }`}
-        >
-          <span aria-hidden>🗺️</span>
-          <span className="hidden lg:inline">Ready Routes</span>
-          <span className="lg:hidden">Routes</span>
-        </button>
-        <button
-          type="button"
-          onClick={toggleTrip}
-          aria-pressed={tripOpen}
-          className={`pointer-events-auto flex h-11 shrink-0 items-center gap-2 rounded-2xl px-3 text-sm font-semibold shadow-lg transition sm:px-4 ${
-            tripOpen ? "bg-white text-neutral-900 hover:bg-neutral-200" : "bg-neutral-950/85 text-white ring-1 ring-amber-300/60 backdrop-blur hover:bg-neutral-800"
-          }`}
-        >
-          <span aria-hidden>🧭</span>
-          <span className="hidden lg:inline">Plan a Photo Trip</span>
-          <span className="lg:hidden">Plan</span>
-        </button>
-        <button
-          type="button"
-          onClick={toggleUpload}
-          className="pointer-events-auto flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-amber-300 px-4 text-sm font-semibold text-neutral-900 shadow-lg hover:bg-amber-200"
-        >
-          <span className="text-lg leading-none">+</span>
-          <span className="hidden sm:inline">Upload</span>
-        </button>
-        <div className="pointer-events-auto flex gap-2">
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 pt-0.5">
+          <a href="/landing" className={`${TB_BASE} ${TB_IDLE} hidden md:flex`}>
+            <span className="hidden xl:inline">Features &amp; Pricing</span>
+            <span className="xl:hidden">Pricing</span>
+          </a>
+          <button
+            type="button"
+            onClick={onBookButton}
+            aria-pressed={bookOpen}
+            title={filtersActive ? "Open the current results as a two-page photobook" : "Open a two-page photobook"}
+            className={`${TB_BASE} ${bookOpen ? TB_ACTIVE : TB_IDLE}`}
+          >
+            <span aria-hidden className="text-[13px]">📖</span>
+            <span>Book</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setRoutesGalleryOpen(true)}
+            aria-pressed={Boolean(activeRoute)}
+            className={`${TB_BASE} ${activeRoute ? TB_ACTIVE : TB_IDLE}`}
+          >
+            <span aria-hidden className="text-[13px]">🗺️</span>
+            <span className="hidden lg:inline">Ready Routes</span>
+            <span className="lg:hidden">Routes</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleTrip}
+            aria-pressed={tripOpen}
+            className={`${TB_BASE} ${tripOpen ? TB_ACTIVE : TB_IDLE}`}
+          >
+            <span aria-hidden className="text-[13px]">🧭</span>
+            <span className="hidden lg:inline">Plan a Photo Trip</span>
+            <span className="lg:hidden">Plan</span>
+          </button>
+          <button type="button" onClick={toggleUpload} className={`${TB_BASE} ${TB_PRIMARY} px-3`}>
+            <span className="text-base leading-none">+</span>
+            <span className="hidden sm:inline">Upload</span>
+          </button>
           <ListsMenu />
           <NotificationsBell onNavigate={onNotification} />
-        </div>
-        <div className="pointer-events-auto">
           <AuthButton user={user} loading={authLoading} onLogin={() => { setUploadAfterLogin(false); setAuthOpen(true); }} onSignOut={signOut} onAdmin={access.isAdmin ? () => setAdminOpen(true) : undefined} />
         </div>
       </header>
@@ -745,6 +774,9 @@ function StoryMap() {
                     </button>
                     <button type="button" onClick={() => { setMobilePanel(null); toggleTrip(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>🧭</span> Plan a Photo Trip
+                    </button>
+                    <button type="button" onClick={() => { setMobilePanel(null); onBookButton(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
+                      <span aria-hidden>📖</span> StoryBook{filteredSpec ? <span className="ml-auto text-xs font-normal text-amber-300">current results</span> : null}
                     </button>
                     <button type="button" onClick={() => { setMobilePanel(null); setRoutesGalleryOpen(true); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>🗺️</span> Ready Routes
@@ -833,6 +865,8 @@ function StoryMap() {
       )}
       {access.isAdmin && <RouteEditor />}
       {adminOpen && access.isAdmin && <AdminPanel onClose={() => setAdminOpen(false)} />}
+      {bookOpen && <StoryBook />}
+      {bookPickerOpen && <BookPicker filteredSpec={filteredSpec} filteredCount={filteredSpec ? pins.length : 0} />}
       <AuthModal open={authOpen || recovery} recovery={recovery} onClose={() => { setAuthOpen(false); endRecovery(); }} />
     </main>
   );

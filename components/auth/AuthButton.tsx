@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import { TB_BASE, TB_ICON, TB_IDLE } from "@/components/ui/topbar";
 
 interface Props {
   user: User | null;
@@ -24,14 +25,14 @@ export default function AuthButton({ user, loading, onLogin, onSignOut, onAdmin 
     return () => document.removeEventListener("mousedown", close);
   }, [menuOpen]);
 
-  if (loading) return <div className="h-11 w-11 shrink-0 animate-pulse rounded-2xl bg-neutral-950/80" />;
+  if (loading) return <div className="h-9 w-9 shrink-0 animate-pulse rounded-xl bg-neutral-950/70" />;
 
   if (!user) {
     return (
       <button
         type="button"
         onClick={onLogin}
-        className="flex h-11 shrink-0 items-center gap-2 rounded-2xl bg-neutral-950/80 px-4 text-sm font-medium text-white shadow-lg backdrop-blur hover:bg-neutral-900"
+        className={`${TB_BASE} ${TB_IDLE} px-3`}
       >
         <svg viewBox="0 0 20 20" className="h-4 w-4 fill-current" aria-hidden>
           <path d="M10 10a4 4 0 100-8 4 4 0 000 8zm-7 8a7 7 0 0114 0H3z" />
@@ -49,7 +50,7 @@ export default function AuthButton({ user, loading, onLogin, onSignOut, onAdmin 
         onClick={() => setMenuOpen((o) => !o)}
         aria-label="Account"
         aria-expanded={menuOpen}
-        className="flex h-11 w-11 items-center justify-center rounded-2xl bg-neutral-950/80 text-base font-bold uppercase text-amber-300 shadow-lg backdrop-blur hover:bg-neutral-900"
+        className={`${TB_BASE} ${TB_ICON} bg-neutral-950/70 text-[13px] font-semibold uppercase text-amber-300/90 ring-1 ring-white/[0.08] hover:bg-neutral-900/85 hover:text-amber-200 hover:ring-white/15`}
       >
         {name.charAt(0) || "?"}
       </button>
