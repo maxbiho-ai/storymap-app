@@ -296,7 +296,7 @@ export async function aiEnrich(input: EnrichInput, extraTags: string[], timeoutM
         ? "story: the post translated to natural, fluent English; keep tone, line breaks, emojis, common English place names; use plain hyphens, never long dashes."
         : "story: return the post unchanged.",
       input.detectFaces
-        ? "hasRecognizableFaces: true if the photo is a portrait, group shot, selfie or shows recognizable human faces; false for landscapes, wildlife, architecture, or tiny distant figures in a vast landscape."
+        ? "intentional_people_photo: true if people are the deliberate subject (selfie, posed portrait, group / friends shot, close-up of a face); false for landscapes, wildlife, architecture and street scenes where people are only incidental passersby (e.g. a woman walking down a street, tiny distant figures)."
         : "",
       timeContext,
       input.locationName ? `Location: ${input.locationName}.` : "",
@@ -304,7 +304,7 @@ export async function aiEnrich(input: EnrichInput, extraTags: string[], timeoutM
       story ? `Post (any language): ${story.slice(0, 4000)}` : "Post: (none)",
     ].filter(Boolean).join("\n");
 
-    const out = await geminiJson<{ hasRecognizableFaces?: boolean; tags?: string[]; title?: string; story?: string; titleTranslated?: string; accessInfo?: string; permitInfo?: string }>(
+    const out = await geminiJson<{ intentional_people_photo?: boolean; tags?: string[]; title?: string; story?: string; titleTranslated?: string; accessInfo?: string; permitInfo?: string }>(
       [{ inline_data: { mime_type: "image/jpeg", data: input.imageB64 } }, { text: prompt }],
       {
         type: "OBJECT",
@@ -315,9 +315,9 @@ export async function aiEnrich(input: EnrichInput, extraTags: string[], timeoutM
           titleTranslated: { type: "STRING" },
           accessInfo: { type: "STRING" },
           permitInfo: { type: "STRING" },
-          ...(input.detectFaces ? { hasRecognizableFaces: { type: "BOOLEAN" } } : {}),
+          ...(input.detectFaces ? { intentional_people_photo: { type: "BOOLEAN" } } : {}),
         },
-        required: ["tags", "title", "story", "titleTranslated", "accessInfo", "permitInfo", ...(input.detectFaces ? ["hasRecognizableFaces"] : [])],
+        required: ["tags", "title", "story", "titleTranslated", "accessInfo", "permitInfo", ...(input.detectFaces ? ["intentional_people_photo"] : [])],
       },
       timeoutMs,
       opts?.capMs,
@@ -341,7 +341,7 @@ export async function aiEnrich(input: EnrichInput, extraTags: string[], timeoutM
       translated: Boolean(translatedStory || translatedTitle),
       titleGenerated: generated != null,
       tagged: suggested.length > 0,
-      hasFaces: input.detectFaces && typeof out.hasRecognizableFaces === "boolean" ? out.hasRecognizableFaces : null,
+      hasFaces: input.detectFaces && typeof out.intentional_people_photo === "boolean" ? out.intentional_people_photo : null,
       accessInfo: wantNotes ? cleanNote(out.accessInfo) : null,
       permitInfo: wantNotes ? cleanNote(out.permitInfo) : null,
     };

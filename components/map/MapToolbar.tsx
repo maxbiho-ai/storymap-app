@@ -40,6 +40,8 @@ function MobileControls({ onFitAll, destinationsLabel }: { onFitAll: () => void;
   const setSunAll = useMapStore((s) => s.setSunAll);
   const destinationsOpen = useMapStore((s) => s.destinationsOpen);
   const setDestinationsOpen = useMapStore((s) => s.setDestinationsOpen);
+  const discover = useMapStore((s) => s.discover);
+  const setDiscover = useMapStore((s) => s.setDiscover);
   const [more, setMore] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -62,6 +64,14 @@ function MobileControls({ onFitAll, destinationsLabel }: { onFitAll: () => void;
       aria-label="Map tools"
       className={`pointer-events-auto absolute inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-1.5 md:hidden ${destinationsOpen ? "hidden" : ""}`}
     >
+      <div className="absolute bottom-full left-0 mb-1.5 flex gap-1.5">
+        <button type="button" onClick={() => setDiscover(discover === "new" ? null : "new")} aria-pressed={discover === "new"} className={`${mobileBase} ${discover === "new" ? "bg-amber-300 text-neutral-900 ring-amber-200" : "bg-neutral-950/90 text-neutral-100 ring-white/10"}`}>
+          <span aria-hidden>🆕</span> New Photos
+        </button>
+        <button type="button" onClick={() => setDiscover(discover === "around" ? null : "around")} aria-pressed={discover === "around"} className={`${mobileBase} ${discover === "around" ? "bg-amber-300 text-neutral-900 ring-amber-200" : "bg-neutral-950/90 text-neutral-100 ring-white/10"}`}>
+          <span aria-hidden>📍</span> Around Me
+        </button>
+      </div>
       <button type="button" onClick={() => setDestinationsOpen(true)} className={`${mobileBase} min-w-0 flex-1 justify-start bg-amber-300 text-neutral-900 ring-amber-200 active:bg-amber-200`}>
         <span aria-hidden>☰</span>
         <span className="truncate">{destinationsLabel}</span>
@@ -100,6 +110,8 @@ export default function MapToolbar({ onFitAll, disabled, destinationsLabel = "De
   const setCountriesOn = useMapStore((s) => s.setCountriesOn);
   const sunAll = useMapStore((s) => s.sunAll);
   const setSunAll = useMapStore((s) => s.setSunAll);
+  const discover = useMapStore((s) => s.discover);
+  const setDiscover = useMapStore((s) => s.setDiscover);
 
   if (disabled) return null;
   return (
@@ -125,6 +137,24 @@ export default function MapToolbar({ onFitAll, disabled, destinationsLabel = "De
           </button>
         ))}
       </div>
+      <button
+        type="button"
+        onClick={() => setDiscover(discover === "new" ? null : "new")}
+        aria-pressed={discover === "new"}
+        title="The 30 latest photos added to the map"
+        className={`rounded-2xl px-3 py-2 text-xs font-semibold shadow-lg ring-1 ring-white/10 backdrop-blur transition ${discover === "new" ? "bg-amber-300 text-neutral-900" : "bg-neutral-950/85 text-neutral-100 hover:bg-neutral-800"}`}
+      >
+        🆕 New Photos
+      </button>
+      <button
+        type="button"
+        onClick={() => setDiscover(discover === "around" ? null : "around")}
+        aria-pressed={discover === "around"}
+        title="Photo spots near your location"
+        className={`rounded-2xl px-3 py-2 text-xs font-semibold shadow-lg ring-1 ring-white/10 backdrop-blur transition ${discover === "around" ? "bg-amber-300 text-neutral-900" : "bg-neutral-950/85 text-neutral-100 hover:bg-neutral-800"}`}
+      >
+        📍 Around Me
+      </button>
       <button
         type="button"
         onClick={() => setCountriesOn(!countriesOn)}

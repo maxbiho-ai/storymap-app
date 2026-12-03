@@ -28,6 +28,7 @@ import ListsMenu from "@/components/social/ListsMenu";
 import GearFilters from "@/components/map/GearFilters";
 import NearbyWalkPanel from "@/components/map/NearbyWalkPanel";
 import MapToolbar from "@/components/map/MapToolbar";
+import DiscoverPanels from "@/components/map/DiscoverPanels";
 import TripPlanner from "@/components/trip/TripPlanner";
 import { useTripStore } from "@/store/tripStore";
 import { useRoutesStore } from "@/store/routesStore";
@@ -78,6 +79,17 @@ function StoryMap() {
   const canUploadNow = access.isAdmin || access.canUpload;
   // Mobile header popovers
   const [mobilePanel, setMobilePanel] = useState<null | "filter" | "menu">(null);
+  // Mobile: the search collapses into a magnifier button; it expands into a floating bar
+  const [searchOpen, setSearchOpen] = useState(false);
+  // "My Photos" (רק תמונות שלי): shared with the StoryBook header
+  const myPhotosOnly = useMapStore((s) => s.myPhotosOnly);
+  const setMyPhotosOnly = useMapStore((s) => s.setMyPhotosOnly);
+  const myUserId = useMapStore((s) => s.currentUserId);
+  const toggleMine = useCallback(() => {
+    const st = useMapStore.getState();
+    if (!st.currentUserId) return st.requestLogin();
+    st.setMyPhotosOnly(!st.myPhotosOnly);
+  }, []);
   const popularTags = usePopularTags();
 
   // Saved map view prefs (style, 3D, view mode, countries) are applied once on the client, before the map mounts
@@ -149,6 +161,7 @@ function StoryMap() {
       base = [...base, ...[walk.origin, ...walkStops].filter((p) => !have.has(p.id)).map(toPin)];
     }
     if (Object.keys(deleted).length) base = base.filter((p) => !deleted[p.id]);
+    if (myPhotosOnly && myUserId) base = base.filter((p) => p.user_id === myUserId);
     if (Object.keys(edits).length) base = base.map((p) => (edits[p.id] ? toPin({ ...p, ...edits[p.id] }) : p));
     if (geoReady) {
       base = base.map((p) => {
@@ -157,7 +170,7 @@ function StoryMap() {
       });
     }
     return base;
-  }, [activeCollection, listPhotos, loadedPins, filters, gear, walk, walkStops, edits, deleted, geoReady]);
+  }, [activeCollection, listPhotos, loadedPins, filters, gear, walk, walkStops, edits, deleted, geoReady, myPhotosOnly, myUserId]);
 
   const pins = useMemo(() => {
     if (!countryFilter && !spotFilter) return pinsBase;
@@ -616,6 +629,17 @@ function StoryMap() {
                 <span className="rounded-full bg-neutral-900/10 px-1.5">Show all ×</span>
               </button>
             )}
+            {myPhotosOnly && myUserId && (
+              <button
+                type="button"
+                onClick={() => setMyPhotosOnly(false)}
+                aria-label="Show everyone's photos"
+                className="mt-1 inline-flex items-center gap-2 rounded-full bg-amber-300 px-3 py-1 text-xs font-semibold text-neutral-900 shadow-lg hover:bg-amber-200"
+              >
+                My photos · {pins.length.toLocaleString()}
+                <span className="rounded-full bg-neutral-900/10 px-1.5">Show all ×</span>
+              </button>
+            )}
             {countryFilter && (
               <button
                 type="button"
@@ -718,10 +742,25 @@ function StoryMap() {
       {/* Mobile header: one floating search + filter icon + menu icon */}
       {!isDesktop && (
         <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] ${pickMode || gpsEdit ? "opacity-0 [&_*]:!pointer-events-none" : ""}`}>
-          <div className="flex items-start gap-1.5">
-            <div className="pointer-events-auto min-w-0 flex-1">
-              <PhotoSearchBar value={filters} onChange={setFilters} resultCount={pins.length} loading={activeCollection ? listLoading : loading} hideChips />
-            </div>
+          <div className="flex items-start justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search photos"
+              className={`pointer-events-auto relative flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full text-xl shadow-lg backdrop-blur ${filtersActive ? "bg-amber-300" : "bg-neutral-950/85"}`}
+            >
+              <span aria-hidden>🔍</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleMine}
+              aria-pressed={myPhotosOnly && Boolean(myUserId)}
+              aria-label="רק תמונות שלי"
+              title="רק תמונות שלי"
+              className={`pointer-events-auto flex h-[46px] shrink-0 items-center gap-1 rounded-2xl px-3 text-xs font-semibold shadow-lg backdrop-blur ${myPhotosOnly && myUserId ? "bg-amber-300 text-neutral-900" : "bg-neutral-950/85 text-white"}`}
+            >
+              <span aria-hidden>👤</span> My Photos
+            </button>
             <button
               type="button"
               onClick={() => setMobilePanel((m) => (m === "filter" ? null : "filter"))}
@@ -743,6 +782,30 @@ function StoryMap() {
             </button>
           </div>
           <div className="pointer-events-auto">{filterPills}</div>
+
+          {searchOpen && (
+            <>
+              <button
+                type="button"
+                aria-label="Close search"
+                onClick={() => { if (!filtersActive) setSearchOpen(false); }}
+                className="pointer-events-auto fixed inset-0 -z-10 cursor-default"
+              />
+              <div className="pointer-events-auto absolute inset-x-2 top-[max(0.5rem,env(safe-area-inset-top))] z-30 flex items-start gap-1.5">
+                <div className="min-w-0 flex-1">
+                  <PhotoSearchBar value={filters} onChange={setFilters} resultCount={pins.length} loading={activeCollection ? listLoading : loading} hideChips />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  aria-label="Collapse search"
+                  className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full bg-neutral-950/90 text-2xl leading-none text-white shadow-lg backdrop-blur"
+                >
+                  ×
+                </button>
+              </div>
+            </>
+          )}
 
           {mobilePanel && (
             <>
@@ -815,6 +878,7 @@ function StoryMap() {
         onClearFilters={clearFilters}
       />
       {walk && !pickMode && !gpsEdit && <NearbyWalkPanel />}
+      {!pickMode && !gpsEdit && <DiscoverPanels />}
       {!pickMode && !gpsEdit && <TripPlanner user={user} onRequireLogin={() => setAuthOpen(true)} isAdmin={access.isAdmin} />}
       {!pickMode && !gpsEdit && <ReadyRoutePanel />}
       <ReadyRoutesGallery />

@@ -38,6 +38,10 @@ export default function StoryBook() {
   const openPicker = useBookStore((s) => s.setPicker);
   const viewerId = useMapStore((s) => s.currentUserId);
   const deleted = useMapStore((s) => s.deleted);
+  // "My Photos" (רק תמונות שלי): synced with the map's toggle
+  const myOnlyFlag = useMapStore((s) => s.myPhotosOnly);
+  const setMyOnly = useMapStore((s) => s.setMyPhotosOnly);
+  const myOnly = myOnlyFlag && Boolean(viewerId);
 
   const [loaded, setLoaded] = useState<Pin[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -54,7 +58,7 @@ export default function StoryBook() {
     // Reload on login / logout: RLS decides which photos the viewer may see
   }, [spec, viewerId]);
 
-  const pages = useMemo(() => (loaded ?? []).filter((p) => !deleted[p.id]), [loaded, deleted]);
+  const pages = useMemo(() => (loaded ?? []).filter((p) => !deleted[p.id] && (!myOnly || p.user_id === viewerId)), [loaded, deleted, myOnly, viewerId]);
   const title = useMemo(() => bookTitle(spec), [spec]);
   const total = pages.length;
   const current = Math.min(page, Math.max(0, total - 1));
@@ -135,6 +139,32 @@ export default function StoryBook() {
     }
   }
 
+  const toggleMine = () => {
+    if (!viewerId) return useMapStore.getState().requestLogin();
+    setMyOnly(!myOnlyFlag);
+    setPage(0);
+  };
+
+  // One-finger horizontal swipe on phones (vertical drags still scroll the column)
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swipeHandlers = {
+    onTouchStart: (e: React.TouchEvent) => {
+      swipe.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+      const s0 = swipe.current;
+      swipe.current = null;
+      const t = e.changedTouches[0];
+      if (!s0 || !t) return;
+      const dx = t.clientX - s0.x;
+      const dy = t.clientY - s0.y;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? current + 1 : current - 1);
+    },
+    onTouchCancel: () => {
+      swipe.current = null;
+    },
+  };
+
   const btn = "h-8 rounded-lg px-3 text-xs font-semibold backdrop-blur transition-colors disabled:opacity-30";
   const btnQuiet = `${btn} bg-neutral-950/60 text-neutral-200 ring-1 ring-white/10 hover:bg-neutral-900/80 hover:text-white`;
   const btnGold = `${btn} bg-amber-300 text-neutral-900 hover:bg-amber-200`;
@@ -159,6 +189,17 @@ export default function StoryBook() {
   );
   const topBar = (
     <div className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={toggleMine}
+        aria-pressed={myOnly}
+        aria-label="רק תמונות שלי"
+        title="רק תמונות שלי"
+        className={`${btn} ${myOnly ? "bg-amber-300 text-neutral-900 hover:bg-amber-200" : "bg-neutral-950/60 text-neutral-200 ring-1 ring-white/10 hover:bg-neutral-900/80 hover:text-white"}`}
+      >
+        <span aria-hidden>👤</span>
+        <span className="max-md:hidden"> My Photos</span>
+      </button>
       <button type="button" className={btnQuiet} onClick={() => openPicker(true)}>
         Another book
       </button>
@@ -274,8 +315,10 @@ export default function StoryBook() {
             {topBar}
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto">
-            <div className="h-[60dvh]">{photoOf(current)}</div>
-            <div className="px-4 py-4">{info}</div>
+            <div {...swipeHandlers} style={{ touchAction: "pan-y" }}>
+              <div className="h-[60dvh]">{photoOf(current)}</div>
+              <div className="px-4 py-4">{info}</div>
+            </div>
             <div className="h-64 px-3 pb-3">{map}</div>
           </div>
           <footer className="flex items-center justify-center gap-3 border-t border-white/[0.06] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">

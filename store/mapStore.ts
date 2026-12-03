@@ -70,6 +70,9 @@ interface MapState {
 
   /** Logged-in user (owner-only controls on the card) */
   currentUserId: string | null;
+  /** "My Photos" (mobile): only pins / book pages uploaded by the signed-in user */
+  myPhotosOnly: boolean;
+  setMyPhotosOnly: (on: boolean) => void;
   setCurrentUser: (id: string | null) => void;
 
   /** Inline GPS editor "Pick on Map": the next map click fills the card's coordinate field */
@@ -124,6 +127,15 @@ interface MapState {
   setWalkStops: (p: Photo[]) => void;
   endWalk: () => void;
 
+  /** Discovery panels: "New Photos" filmstrip / "Around Me" nearby list */
+  discover: "new" | "around" | null;
+  setDiscover: (d: "new" | "around" | null) => void;
+  /** Around Me: the user's position (null until located) and the chosen radius */
+  userLoc: LatLng | null;
+  setUserLoc: (p: LatLng | null) => void;
+  aroundRadiusKm: number;
+  setAroundRadius: (km: number) => void;
+
   /** A guest tried a signed-in action (like, save, comment): page opens the login modal */
   loginRequest: number;
   requestLogin: () => void;
@@ -169,6 +181,8 @@ export const useMapStore = create<MapState>((set) => ({
   setPicked: (pickedLocation) => set({ pickedLocation, pickMode: false }),
 
   currentUserId: null,
+  myPhotosOnly: false,
+  setMyPhotosOnly: (myPhotosOnly) => set({ myPhotosOnly }),
   setCurrentUser: (currentUserId) => set({ currentUserId }),
 
   gpsPick: null,
@@ -212,6 +226,13 @@ export const useMapStore = create<MapState>((set) => ({
   setWalkRadius: (radiusKm) => set((s) => (s.walk ? { walk: { ...s.walk, radiusKm } } : {})),
   setWalkStops: (walkStops) => set({ walkStops }),
   endWalk: () => set({ walk: null, walkStops: [] }),
+
+  discover: null,
+  setDiscover: (discover) => set({ discover }),
+  userLoc: null,
+  setUserLoc: (userLoc) => set({ userLoc }),
+  aroundRadiusKm: 10,
+  setAroundRadius: (aroundRadiusKm) => set({ aroundRadiusKm }),
 
   loginRequest: 0,
   requestLogin: () => set((s) => ({ loginRequest: s.loginRequest + 1 })),

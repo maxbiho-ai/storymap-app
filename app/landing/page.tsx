@@ -139,11 +139,10 @@ export default function LandingPage() {
               <span aria-hidden>●</span> Free during Beta
             </p>
             <h1 className="mt-5 text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Your Travel Archive, Mapped by <span className="bg-gradient-to-r from-amber-200 via-amber-300 to-orange-400 bg-clip-text text-transparent">Light</span> &amp; Ready to Explore
+              Discover the Best Photo Spots Around the World &amp; <span className="bg-gradient-to-r from-amber-200 via-amber-300 to-orange-400 bg-clip-text text-transparent">Plan Your Next Photography Trip</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-neutral-300">
-              Drop in your shots and StoryMap pins them from 4K EXIF &amp; GPS, tags every frame with its astronomical light phase (Golden Hour, Blue Hour and more),
-              finds anything with AI visual search, turns favourites into Collage Studio layouts, and hands you curated photography itineraries.
+              Explore real 4K travel photography on an interactive map, check exact GPS &amp; astronomical light phases, and turn inspiration into ready-to-shoot itineraries.
             </p>
             <div className="mt-8 flex flex-wrap items-start gap-3">
               <GoogleCta />
@@ -192,6 +191,22 @@ export default function LandingPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Discovery: New Photos + Around Me */}
+      <section aria-label="Discovery tools" className={`${section} pb-20`}>
+        <div className="grid gap-5 md:grid-cols-2">
+          <article className="rounded-3xl border border-sky-300/20 bg-gradient-to-br from-sky-400/10 to-transparent p-6">
+            <p className="text-2xl" aria-hidden>🆕</p>
+            <h3 className="mt-2 text-lg font-semibold text-white">New Photos</h3>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-300">A scrollable filmstrip of the 30 latest photos on the map, each with its spot, how fresh it is and its light phase. Tap one and the map flies straight there.</p>
+          </article>
+          <article className="rounded-3xl border border-emerald-300/20 bg-gradient-to-br from-emerald-400/10 to-transparent p-6">
+            <p className="text-2xl" aria-hidden>📍</p>
+            <h3 className="mt-2 text-lg font-semibold text-white">Around Me</h3>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-300">Pick 2, 10 or 50 km around your location to see the nearest photo spots with exact distances, then open Google Maps directions or add one to your Trip Planner.</p>
+          </article>
+        </div>
       </section>
 
       {/* Pricing */}

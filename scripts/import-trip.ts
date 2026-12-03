@@ -60,6 +60,7 @@ import {
   countryFromTripName,
 } from "./lib/archive";
 import { canonicalCountry } from "@/lib/countries";
+import { isPeoplePath } from "./lib/peopleFilter";
 import { aiPlaces, inCountry, loadCountryPolygons, looksClean, stripFolderClutter, type PlaceAnswer } from "./lib/places";
 
 // ---------------------------------------------------------------------------
@@ -506,16 +507,16 @@ async function faceCheck(thumb: Buffer): Promise<boolean | null> {
     countAiCall();
     await paceAi();
     try {
-      const r = await geminiJson<{ hasRecognizableFaces?: boolean }>(
+      const r = await geminiJson<{ intentional_people_photo?: boolean }>(
         [
           { inline_data: { mime_type: "image/jpeg", data: thumb.toString("base64") } },
-          { text: "hasRecognizableFaces: true if the photo is a portrait, group shot, selfie or shows recognizable human faces; false for pure landscapes, wildlife, architecture, or tiny distant figures in a vast landscape." },
+          { text: "intentional_people_photo: true if people are the deliberate subject (selfie, posed portrait, group / friends shot, close-up of a face); false for landscapes, wildlife, architecture and street scenes where people are only incidental passersby (e.g. a woman walking down a street, tiny distant figures)." },
         ],
-        { type: "OBJECT", properties: { hasRecognizableFaces: { type: "BOOLEAN" } }, required: ["hasRecognizableFaces"] },
+        { type: "OBJECT", properties: { intentional_people_photo: { type: "BOOLEAN" } }, required: ["intentional_people_photo"] },
         CLI_AI_TIMEOUT_MS,
         CLI_AI_TIMEOUT_MS,
       );
-      return typeof r.hasRecognizableFaces === "boolean" ? r.hasRecognizableFaces : null;
+      return typeof r.intentional_people_photo === "boolean" ? r.intentional_people_photo : null;
     } catch (err) {
       const msg = String((err as Error).message ?? err);
       if (isRateLimit(msg) && attempt < 5) {
@@ -738,7 +739,10 @@ async function main() {
   console.log(`  folder : ${root}  (read-only: no file on disk is modified, moved or deleted)`);
   console.log(`  options: ai=${args.ai} max-mb=${args.maxMb || "off"} force=${args.force} flights=${args.includeFlights}${args.limit ? ` limit=${args.limit}` : ""}\n`);
 
-  const files = await walk(root);
+  const allFiles = await walk(root);
+  // personal / group folders and files (team, group, friends, we, selfie, ...) are dropped before any EXIF read or upload
+  const files = allFiles.filter((f) => !isPeoplePath(f.relDir ? `${f.relDir}/${f.name}` : f.name));
+  if (files.length < allFiles.length) console.log(`  skipped ${allFiles.length - files.length} files in personal / group folders or named like selfies, portraits, team, friends…`);
   const scan = scanArchive(files, tripName, args.includeFlights);
   // Every photo-like file per folder: the pool the GPS fallback draws from
   const filesByDir = new Map<string, ScanFile[]>();

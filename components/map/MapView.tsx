@@ -71,6 +71,7 @@ export default function MapView({ pins, groups, selected, stack, countryCounts, 
   const { [MAP_ID]: map } = useMap();
   const bounds = useMapStore((s) => s.bounds);
   const setViewport = useMapStore((s) => s.setViewport);
+  const userLoc = useMapStore((s) => s.userLoc);
   const hoveredId = useMapStore((s) => s.hoveredId);
   const setHovered = useMapStore((s) => s.setHovered);
   const selectedId = useMapStore((s) => s.selectedId);
@@ -456,6 +457,16 @@ export default function MapView({ pins, groups, selected, stack, countryCounts, 
             }
           />
         </Source>
+      )}
+
+      {/* Around Me: pulsing blue user-location dot */}
+      {userLoc && (
+        <Marker longitude={userLoc.longitude} latitude={userLoc.latitude} anchor="center" style={{ zIndex: 28, pointerEvents: "none" }}>
+          <span className="relative flex h-5 w-5 items-center justify-center" aria-label="Your location" role="img">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-500/60" />
+            <span className="relative block h-4 w-4 rounded-full border-2 border-white bg-blue-500 shadow-[0_0_0_4px_rgba(59,130,246,0.35)]" />
+          </span>
+        </Marker>
       )}
 
       {/* Nearby Photo Walk: radius ring + numbered stops */}

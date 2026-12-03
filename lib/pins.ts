@@ -8,12 +8,12 @@ import type { Photo } from "@/types/photo";
  * The lightweight global pin layer: one small row per photo, for EVERY matching photo on the map
  * (the sidebar's 500-photo limit never applies to it). Full rows load on demand, only for open cards.
  */
-export const PIN_COLUMNS = "id, latitude, longitude, location_name, thumb_url, photo_url, taken_at, taken_tz, title, tags, lens, shutter_speed, image_urls, width, height";
+export const PIN_COLUMNS = "id, user_id, latitude, longitude, location_name, thumb_url, photo_url, taken_at, taken_tz, title, tags, lens, shutter_speed, image_urls, width, height";
 
 export type RawPin = Pick<
   Photo,
   "id" | "latitude" | "longitude" | "location_name" | "thumb_url" | "photo_url" | "taken_at" | "taken_tz" | "title" | "tags" | "lens" | "shutter_speed"
-> & { image_urls?: string[] | null; width?: number | null; height?: number | null };
+> & { user_id?: string | null; image_urls?: string[] | null; width?: number | null; height?: number | null };
 
 /** Solar phase at capture: golden-hour sunrise / sunset, blue hour, night, or daytime */
 export type PinPhase = LightKey | "day";
@@ -24,6 +24,8 @@ export interface Pin extends RawPin {
   solar_phase: PinPhase | null;
   /** Only for pins holding several images (Social Planner posts): lets every count match the card's carousel */
   image_urls?: string[];
+  /** Uploader (the "My Photos" filter) */
+  user_id?: string | null;
   /** Pixel size (orientation badge) */
   width?: number | null;
   height?: number | null;
@@ -35,6 +37,7 @@ export function toPin(raw: RawPin): Pin {
   const ts = raw.taken_at ? Date.parse(raw.taken_at) : NaN;
   return {
     id: raw.id,
+    user_id: raw.user_id ?? null,
     latitude: raw.latitude,
     longitude: raw.longitude,
     location_name: raw.location_name,
