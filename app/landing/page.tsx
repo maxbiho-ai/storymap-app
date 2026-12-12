@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "StoryMap: Your Travel Archive, Mapped by Light & Ready to Explore",
     description: "4K EXIF/GPS mapping, solar-phase tagging, AI visual search, Collage Studio and Ready Routes for photographers.",
-    url: "https://storymap.mscape.net/landing",
+    url: "https://map.mscape.net/landing",
     siteName: "StoryMap",
     type: "website",
   },

@@ -53,7 +53,7 @@ export type CuratedRouteInsert = Omit<CuratedRoute, "id" | "created_at">;
 
 /** Tips everyone sees; the rest unlock with a free sign-in */
 export const FREE_TIPS = 3;
-export const SITE_URL = "https://storymap.mscape.net";
+export const SITE_URL = "https://map.mscape.net";
 
 export function slugify(s: string): string {
   return (
@@ -74,7 +74,7 @@ export interface Utm {
   campaign?: string;
 }
 
-/** https://storymap.mscape.net/?route=<slug>&utm_source=… */
+/** https://map.mscape.net/?route=<slug>&utm_source=… */
 export function routeShareUrl(slug: string, utm?: Utm, origin = SITE_URL): string {
   const q = new URLSearchParams({ route: slug });
   if (utm?.source) q.set("utm_source", utm.source);

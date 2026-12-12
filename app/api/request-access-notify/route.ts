@@ -46,7 +46,7 @@ export async function POST(req: Request) {
   const { data: first } = await u.client.rpc("mark_request_notified", { p_id: row.id });
   if (first !== true) return NextResponse.json({ ok: true, notified: [] });
 
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://storymap.mscape.net").replace(/\/+$/, "");
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://map.mscape.net").replace(/\/+$/, "");
   const name = row.full_name?.trim() || "(no name)";
   const msg = row.message?.trim() || "(no message)";
   const tasks: Promise<string>[] = [];

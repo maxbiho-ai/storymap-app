@@ -336,7 +336,7 @@ export function scheduleText(trip: Trip): string {
 /* WhatsApp share                                                      */
 /* ------------------------------------------------------------------ */
 
-export const SITE_URL = "https://storymap.mscape.net";
+export const SITE_URL = "https://map.mscape.net";
 /** Longer than this and the per-stop descriptions are trimmed (stop names and navigation links always stay) */
 export const WHATSAPP_SOFT_LIMIT = 2500;
 

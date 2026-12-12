@@ -107,7 +107,7 @@ export default function NearbyWalkPanel() {
         )}
       </div>
 
-      <div className="max-h-[calc(45dvh-7rem)] overflow-y-auto px-2 py-2 md:max-h-[calc(100dvh-16rem)]">
+      <div className="max-h-[calc(45dvh-7rem)] overflow-y-auto px-2 py-2 md:max-h-[calc(100dvh-18.25rem)]">
         {error && <p className="rounded-lg bg-red-950/60 px-3 py-2 text-xs text-red-200">{error}</p>}
         <div className="mb-1 flex items-center gap-2 rounded-lg bg-sky-400/10 px-3 py-2 text-xs">
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-sky-400 text-[10px] font-bold text-neutral-950">★</span>
