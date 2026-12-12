@@ -5,11 +5,14 @@ import { Layer, Marker, Source } from "react-map-gl";
 import { useTripStore } from "@/store/tripStore";
 import { fetchRoute } from "@/lib/directions";
 import { DAY_COLORS, formatDay } from "@/lib/trip";
+import { useItineraryOnMap } from "@/modules/itinerary-planner/store";
 
 /** The itinerary on the map: numbered stop markers per day + each day's driving route (straight line as fallback) */
 export default function TripLayer() {
   const open = useTripStore((s) => s.open);
   const days = useTripStore((s) => s.trip.days);
+  // Imported itineraries (and one under review) are drawn by PlannedTripMapLayer instead
+  const imported = useItineraryOnMap() !== null;
   const [routes, setRoutes] = useState<Record<string, [number, number][] | null>>({});
 
   const keyed = useMemo(
@@ -44,7 +47,7 @@ export default function TripLayer() {
     [keyed, routes],
   );
 
-  if (!open) return null;
+  if (!open || imported) return null;
   return (
     <>
       <Source id="trip-plan-routes" type="geojson" data={fc}>

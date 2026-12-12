@@ -7,6 +7,7 @@ import { PUBLIC_PHOTO_COLUMNS } from "@/lib/photoColumns";
 import { useMapStore } from "@/store/mapStore";
 import { useTripStore } from "@/store/tripStore";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { useFloatingPanel } from "@/components/panels/useFloatingPanel";
 import { haversineKm, radiusBox } from "@/lib/walk";
 import { getSolarPhase, solarPhaseLabel } from "@/lib/timeOfDay";
 import { uid } from "@/lib/trip";
@@ -45,12 +46,15 @@ const distLabel = (km: number) => (km < 1 ? `${Math.round(km * 1000)} m` : km < 
 
 /** Shared shell: bottom sheet on mobile, right-hand panel on desktop */
 function Shell({ title, subtitle, onClose, children }: { title: string; subtitle?: string; onClose: () => void; children: React.ReactNode }) {
+  const panel = useFloatingPanel("discover");
   return (
     <aside
+      {...panel.panelProps}
       aria-label={title}
       className="absolute inset-x-2 bottom-[calc(7.25rem+env(safe-area-inset-bottom))] z-30 flex max-h-[48dvh] flex-col overflow-hidden rounded-2xl border border-white/10 bg-neutral-950/95 text-neutral-100 shadow-2xl backdrop-blur md:inset-x-auto md:bottom-auto md:right-4 md:top-24 md:max-h-[calc(100dvh-8rem)] md:w-[380px]"
     >
-      <div className="flex items-start justify-between gap-2 border-b border-white/10 px-4 py-3">
+      {panel.grips}
+      <div {...panel.headerProps} className="flex items-start justify-between gap-2 border-b border-white/10 px-4 py-3 md:cursor-move">
         <div className="min-w-0">
           <h2 className="text-sm font-semibold">{title}</h2>
           {subtitle && <p className="truncate text-[11px] text-neutral-400">{subtitle}</p>}

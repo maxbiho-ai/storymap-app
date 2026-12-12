@@ -6,6 +6,9 @@ import { newTrip, withDates, type Stop, type Trip } from "@/lib/trip";
 interface TripState {
   open: boolean;
   setOpen: (open: boolean) => void;
+  /** While planning, the map shows the user's own photos (on) or no photos at all */
+  showMyPhotos: boolean;
+  setShowMyPhotos: (on: boolean) => void;
   trip: Trip;
   setTrip: (t: Trip) => void;
   setName: (name: string) => void;
@@ -28,6 +31,8 @@ const mapDay = (t: Trip, day: number, fn: (s: Stop[]) => Stop[]): Trip => ({
 export const useTripStore = create<TripState>((set) => ({
   open: false,
   setOpen: (open) => set({ open }),
+  showMyPhotos: true,
+  setShowMyPhotos: (showMyPhotos) => set({ showMyPhotos }),
   trip: newTrip(),
   setTrip: (trip) => set({ trip }),
   setName: (name) => set((s) => ({ trip: { ...s.trip, name } })),

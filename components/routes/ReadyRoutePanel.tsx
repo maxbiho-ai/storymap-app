@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useFloatingPanel } from "@/components/panels/useFloatingPanel";
 import { useMap } from "react-map-gl";
 import { MAP_ID } from "@/components/map/constants";
 import { useRoutesStore } from "@/store/routesStore";
@@ -85,6 +86,7 @@ export default function ReadyRoutePanel() {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const panel = useFloatingPanel("route");
 
   const stops = useMemo(() => (route ? allStops(route) : []), [route]);
 
@@ -149,19 +151,21 @@ export default function ReadyRoutePanel() {
 
   return (
     <aside
+      {...panel.panelProps}
       aria-label={`Ready Route: ${route.title}`}
       className={`pointer-events-auto absolute z-30 flex flex-col overflow-hidden border border-white/10 bg-neutral-950/95 text-neutral-100 shadow-2xl backdrop-blur
         inset-x-0 bottom-0 rounded-t-3xl pb-[env(safe-area-inset-bottom)] ${collapsed ? "h-16" : "h-[58dvh]"}
         md:inset-x-auto md:bottom-4 md:right-4 md:top-24 md:h-auto md:w-[420px] md:rounded-3xl`}
     >
-      <div className="relative shrink-0">
+      {panel.grips}
+      <div {...panel.headerProps} className="relative shrink-0 md:cursor-move">
         {route.cover_url && !collapsed && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={route.cover_url} alt="" className="h-28 w-full object-cover md:h-36" />
         )}
         <div className={`${route.cover_url && !collapsed ? "absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-transparent" : ""}`} />
         <div className={`${route.cover_url && !collapsed ? "absolute inset-x-0 bottom-0" : ""} flex items-end gap-2 px-4 py-3`}>
-          <button type="button" onClick={() => setCollapsed((c) => !c)} className="min-w-0 flex-1 text-start" aria-expanded={!collapsed}>
+          <button type="button" data-drag-ok onClick={() => setCollapsed((c) => !c)} className="min-w-0 flex-1 text-start" aria-expanded={!collapsed}>
             {route.country && <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">🗺️ Ready Route · {route.country}</p>}
             <h2 className="truncate text-base font-semibold text-white">{route.title}</h2>
             <p className="text-[11px] text-neutral-300">{route.days} day{route.days === 1 ? "" : "s"} · {route.stops_count} stops{km > 0 ? ` · ≈ ${fmtKm(km)}` : ""}</p>

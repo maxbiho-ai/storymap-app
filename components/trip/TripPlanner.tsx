@@ -12,6 +12,9 @@ import { generateTripRoute, suggestPhotoSpots, type ScoutSpotDto } from "@/lib/a
 import { exportTripXlsx } from "@/lib/tripExcel";
 import { useMapStore } from "@/store/mapStore";
 import StopCard from "./StopCard";
+import { useFloatingPanel } from "@/components/panels/useFloatingPanel";
+import MyPhotosToggle from "@/modules/itinerary-planner/components/MyPhotosToggle";
+import PlannerImportActions from "@/modules/itinerary-planner/components/PlannerImportActions";
 import { deleteTrip, listTrips, loadTrip, saveTrip, type SavedTrip } from "@/lib/tripApi";
 import { googleMapsRouteUrl } from "@/hooks/useCollectionPhotos";
 import type { PlaceSuggestion } from "@/lib/geocode";
@@ -67,6 +70,7 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
     setPrefill(null);
   }, [prefill, setPrefill]);
   const [publishing, setPublishing] = useState(false);
+  const panel = useFloatingPanel("planner");
 
   // The planner works on the road map: switch to Streets while it is open, put the user's style back when it closes
   useEffect(() => {
@@ -297,10 +301,12 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
 
   return (
     <aside
+      {...panel.panelProps}
       aria-label="Plan a Photo Trip"
       className={`pointer-events-auto absolute inset-x-2 top-[4.5rem] z-30 flex max-h-[70dvh] flex-col overflow-hidden rounded-2xl border border-white/10 bg-neutral-950/95 text-neutral-100 shadow-2xl backdrop-blur md:inset-x-auto md:bottom-4 md:right-4 md:top-24 md:max-h-none ${wide ? "md:w-[min(820px,calc(100vw-2rem))]" : "md:w-[400px]"}`}
     >
-      <div className="flex items-start justify-between gap-2 border-b border-white/10 px-4 py-3">
+      {panel.grips}
+      <div {...panel.headerProps} className="flex items-start justify-between gap-2 border-b border-white/10 px-4 py-3 md:cursor-move">
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold">🧭 Plan a Photo Trip</h2>
           <input
@@ -311,7 +317,7 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
             className="mt-1 w-full rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm text-neutral-200 outline-none hover:border-white/10 focus:border-amber-300"
           />
         </div>
-        <button type="button" onClick={() => setWide((w) => !w)} aria-label={wide ? "Collapse trip planner" : "Expand trip planner"} title={wide ? "Collapse" : "Expand"} className="hidden h-7 w-7 items-center justify-center rounded-md text-neutral-400 hover:bg-white/10 hover:text-white md:flex">{wide ? "⇥" : "⇤"}</button>
+        <button type="button" onClick={() => { panel.reset(); setWide((w) => !w); }} aria-label={wide ? "Collapse trip planner" : "Expand trip planner"} title={wide ? "Collapse" : "Expand"} className="hidden h-7 w-7 items-center justify-center rounded-md text-neutral-400 hover:bg-white/10 hover:text-white md:flex">{wide ? "⇥" : "⇤"}</button>
         <button type="button" onClick={() => setOpen(false)} aria-label="Close trip planner" className="text-xl leading-none text-neutral-400 hover:text-white">×</button>
       </div>
 
@@ -327,6 +333,10 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
             <input type="date" value={trip.endDate} min={trip.startDate} onChange={(e) => e.target.value && setDates(trip.startDate, e.target.value)} className={`${inputCls} mt-0.5 w-full [color-scheme:dark]`} />
           </label>
         </div>
+
+        <MyPhotosToggle />
+
+        <PlannerImportActions />
 
         {/* AI Trip Assistant */}
         <div className="rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-3">
