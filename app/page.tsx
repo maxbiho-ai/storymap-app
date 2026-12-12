@@ -1,6 +1,5 @@
 "use client";
 
-import EcosystemBar from "@/components/ui/EcosystemBar";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { MapProvider, useMap } from "react-map-gl";
@@ -704,9 +703,7 @@ function StoryMap() {
     filters.tags.length + gearCount(gear) + (filters.photographer ? 1 : 0) + (filters.area ? 1 : 0) + (countryFilter ? 1 : 0) + (spotFilter ? 1 : 0);
 
   return (
-    <div className="flex h-dvh flex-col bg-neutral-950">
-    <EcosystemBar current="map" />
-    <main className="relative min-h-0 w-full flex-1 overflow-hidden bg-neutral-950">
+    <main className="relative h-dvh w-full overflow-hidden bg-neutral-950">
       <div className="absolute inset-0">
         {prefsReady ? (
           <MapView pins={mapPins} groups={mapGroups} selected={selectedPhoto} stack={selectedStack} countryCounts={countryCounts} countryPills={countryPills} visitedCountries={visitedCountries} route={route} timeline={timeline} />
@@ -936,7 +933,7 @@ function StoryMap() {
       {user && canUploadNow && (
         <div
           className={`absolute z-30 flex max-h-[85dvh] flex-col overflow-hidden rounded-2xl shadow-2xl
-            inset-x-2 bottom-2 md:inset-x-auto md:bottom-auto md:right-4 md:top-24 md:max-h-[calc(100dvh-9.75rem)] md:w-[420px]
+            inset-x-2 bottom-2 md:inset-x-auto md:bottom-auto md:right-4 md:top-24 md:max-h-[calc(100dvh-7.5rem)] md:w-[420px]
             ${uploadOpen && !pickMode ? "" : "hidden"}`}
         >
           <div className="flex items-center justify-between bg-white px-4 pt-3 text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
@@ -977,7 +974,6 @@ function StoryMap() {
       {bookPickerOpen && <BookPicker filteredSpec={filteredSpec} filteredCount={filteredSpec ? pins.length : 0} />}
       <AuthModal open={authOpen || recovery} recovery={recovery} onClose={() => { setAuthOpen(false); endRecovery(); }} />
     </main>
-    </div>
   );
 }
 
