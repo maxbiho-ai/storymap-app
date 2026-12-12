@@ -15,6 +15,13 @@
   z-index: 50;
 }
 
+/* Desktop: the controls step aside for an open side panel (components/panels/useMapControlsInset) */
+@media (min-width: 768px) {
+  .mapboxgl-ctrl-bottom-right {
+    right: var(--map-ctrl-right, 0px);
+  }
+}
+
 /* Mapbox controls above the mobile bottom sheet */
 @media (max-width: 767px) {
   .mapboxgl-ctrl-bottom-right {
@@ -46,4 +53,8 @@
 }
 .itinerary-popup .mapboxgl-popup-tip {
   border-top-color: #0f172a;
+}
+.itinerary-popup.mapboxgl-popup-anchor-top .mapboxgl-popup-tip {
+  border-top-color: transparent;
+  border-bottom-color: #0f172a;
 }

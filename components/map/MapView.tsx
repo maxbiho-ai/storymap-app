@@ -23,6 +23,7 @@ import { destination } from "@/lib/sunMoon";
 import PlannedTripMapLayer from "@/modules/itinerary-planner/components/PlannedTripMapLayer";
 import ItineraryErrorBoundary from "@/modules/itinerary-planner/components/ErrorBoundary";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
+import { useMapControlsInset } from "@/components/panels/useMapControlsInset";
 import { MAP_ID } from "./constants";
 
 export { MAP_ID };
@@ -71,6 +72,7 @@ const lineFc = (coordinates: [number, number][]) => ({ type: "Feature" as const,
 
 export default function MapView({ pins, groups, selected, stack, countryCounts, countryPills, visitedCountries, mapStyle, route, timeline }: Props) {
   const { [MAP_ID]: map } = useMap();
+  useMapControlsInset();
   const bounds = useMapStore((s) => s.bounds);
   const setViewport = useMapStore((s) => s.setViewport);
   const userLoc = useMapStore((s) => s.userLoc);

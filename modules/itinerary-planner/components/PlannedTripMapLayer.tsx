@@ -7,6 +7,7 @@ import { fetchRoute } from "@/lib/directions";
 import { DAY_COLORS, formatDay, mapsLink, type Stop } from "@/lib/trip";
 import { useMapStore } from "@/store/mapStore";
 import { useTripStore } from "@/store/tripStore";
+import { useStopPopupFit } from "../useStopPopupFit";
 import { useImportStore, useItineraryOnMap } from "../store";
 import { BEST_TIME_META, CATEGORY_LABEL } from "../types";
 import { usePhotoMatches } from "../usePhotoMatches";
@@ -28,6 +29,7 @@ export default function PlannedTripMapLayer() {
   const selectStop = useImportStore((s) => s.selectStop);
   const matches = usePhotoMatches(view?.trip ?? null);
   const [routes, setRoutes] = useState<Record<string, [number, number][] | null>>({});
+  const popupAnchor = useStopPopupFit(view?.trip.days.flatMap((d) => d.stops).find((s) => s.id === selectedStopId) ?? null);
 
   const trip = view?.trip;
   const reviewing = view?.reviewing ?? false;
@@ -144,7 +146,7 @@ export default function PlannedTripMapLayer() {
           key={open.stop.id}
           longitude={open.stop.longitude}
           latitude={open.stop.latitude}
-          anchor="bottom"
+          anchor={popupAnchor}
           offset={24}
           maxWidth="300px"
           closeButton={false}

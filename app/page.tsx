@@ -128,6 +128,7 @@ function StoryMap() {
   const tripOpen = useTripStore((s) => s.open);
   const reviewingImport = useImportStore((s) => s.draft !== null);
   const setTripOpen = useTripStore((s) => s.setOpen);
+  const showMyPhotos = useTripStore((s) => s.showMyPhotos);
   const activeRoute = useRoutesStore((s) => s.active);
   const setRoutesGalleryOpen = useRoutesStore((s) => s.setGalleryOpen);
 
@@ -180,6 +181,13 @@ function StoryMap() {
     return pinsBase.filter((p) => (!countryFilter || p.country === countryFilter) && (!spotFilter || p.location_name?.trim() === spotFilter));
   }, [pinsBase, countryFilter, spotFilter]);
   const groups = useMemo(() => groupPins(pins, exactGps), [pins, exactGps]);
+  // While planning, a signed-in user's map shows their own shots only, or none (the "Show My Photos" switch)
+  const planning = tripOpen || reviewingImport;
+  const mapPins = useMemo(() => {
+    if (!planning || !myUserId) return pins;
+    return showMyPhotos ? pins.filter((p) => p.user_id === myUserId) : [];
+  }, [planning, myUserId, showMyPhotos, pins]);
+  const mapGroups = useMemo(() => (mapPins === pins ? groups : groupPins(mapPins, exactGps)), [mapPins, pins, groups, exactGps]);
   const countryCounts = useMemo(() => {
     const m = new Map<string, number>();
     for (const p of pinsBase) if (p.country) m.set(p.country, (m.get(p.country) ?? 0) + 1);
@@ -688,7 +696,7 @@ function StoryMap() {
     <main className="relative h-dvh w-full overflow-hidden bg-neutral-950">
       <div className="absolute inset-0">
         {prefsReady ? (
-          <MapView pins={pins} groups={groups} selected={selectedPhoto} stack={selectedStack} countryCounts={countryCounts} countryPills={countryPills} visitedCountries={visitedCountries} route={route} timeline={timeline} />
+          <MapView pins={mapPins} groups={mapGroups} selected={selectedPhoto} stack={selectedStack} countryCounts={countryCounts} countryPills={countryPills} visitedCountries={visitedCountries} route={route} timeline={timeline} />
         ) : (
           <div className="h-full w-full animate-pulse bg-neutral-900" />
         )}

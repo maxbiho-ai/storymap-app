@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useMap } from "react-map-gl";
+import { useFloatingPanel } from "@/components/panels/useFloatingPanel";
 import { MAP_ID } from "@/components/map/constants";
 import { boundsOf } from "@/lib/pins";
 import { DAY_COLORS, formatDay } from "@/lib/trip";
@@ -10,6 +11,7 @@ import { useTripStore } from "@/store/tripStore";
 import { useImportStore } from "../store";
 import { BEST_TIME_META } from "../types";
 import DayChips from "./DayChips";
+import MyPhotosToggle from "./MyPhotosToggle";
 
 /** Step 2: fix the imported stops before they are saved. Pins on the map are draggable while this is open */
 export default function ReviewDrawer({ userId, onRequireLogin }: { userId: string | null; onRequireLogin: () => void }) {
@@ -26,6 +28,7 @@ export default function ReviewDrawer({ userId, onRequireLogin }: { userId: strin
   const endReview = useImportStore((s) => s.endReview);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const panel = useFloatingPanel("review");
 
   // A new import: show the whole route
   const open = draft !== null;
@@ -64,8 +67,9 @@ export default function ReviewDrawer({ userId, onRequireLogin }: { userId: strin
   };
 
   return (
-    <aside aria-label="Review imported itinerary" className="pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex max-h-[50dvh] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0F172A]/95 text-slate-100 shadow-2xl backdrop-blur md:inset-x-auto md:bottom-4 md:right-4 md:top-24 md:max-h-none md:w-[400px]">
-      <div className="space-y-2 border-b border-white/10 px-4 py-3">
+    <aside {...panel.panelProps} aria-label="Review imported itinerary" className="pointer-events-auto absolute inset-x-2 bottom-2 z-40 flex max-h-[50dvh] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0F172A]/95 text-slate-100 shadow-2xl backdrop-blur md:inset-x-auto md:bottom-4 md:right-4 md:top-24 md:max-h-none md:w-[400px]">
+      {panel.grips}
+      <div {...panel.headerProps} className="space-y-2 border-b border-white/10 px-4 py-3 md:cursor-move">
         <h2 className="text-sm font-semibold">✨ Review your photo map</h2>
         <input value={draft.name} onChange={(e) => renameDraft(e.target.value)} maxLength={120} dir="auto" aria-label="Trip title" className="w-full rounded-lg border border-white/10 bg-[#1E293B] px-2.5 py-1.5 text-sm outline-none focus:border-[#FACC15]" />
         <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
@@ -77,6 +81,7 @@ export default function ReviewDrawer({ userId, onRequireLogin }: { userId: strin
         </div>
         <p className="text-[11px] text-slate-500">Drag a pin on the map to fix its location.</p>
         <DayChips days={draft.days.length} />
+        <MyPhotosToggle />
       </div>
 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-3">
