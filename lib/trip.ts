@@ -2,6 +2,23 @@ import { dayLight, formatClock } from "@/lib/sunMoon";
 import { timezoneAt } from "@/lib/time";
 import { distKm, type Pin } from "@/lib/pins";
 
+/** Extra data on a stop that came from "Import AI Itinerary" (modules/itinerary-planner) */
+export interface StopSpot {
+  category: StopCategory;
+  isPhotoSpot: boolean;
+  /** Added by the importer, not named in the pasted text */
+  isAiBonus: boolean;
+  bestTime: BestPhotoTime;
+  /** "high": geocoder agrees with the AI; "medium": geocoder is 50-100 km off; "llm_fallback": AI coordinates only */
+  geocodeConfidence: "high" | "medium" | "llm_fallback";
+  city?: string;
+  country?: string;
+}
+
+export type BestPhotoTime = "sunrise" | "morning" | "golden_hour" | "sunset" | "blue_hour" | "night" | "anytime";
+
+export type StopCategory = "photo_viewpoint" | "landmark" | "nature" | "neighborhood" | "museum_culture" | "food_market" | "lodging" | "transit";
+
 export interface Stop {
   id: string;
   name: string;
@@ -22,6 +39,8 @@ export interface Stop {
   logistics?: string | null;
   /** Reference ("shot list") photos: data URLs of compressed images, or StoryMap image URLs. At most MAX_REF_PHOTOS */
   refPhotos?: string[];
+  /** Present on imported stops */
+  spot?: StopSpot;
 }
 
 export const DEFAULT_DURATION = 60;
@@ -33,6 +52,8 @@ export interface TripDay {
   date: string;
   /** HH:MM the first stop begins (DEFAULT_START when missing) */
   startTime?: string;
+  /** Day headline from an imported itinerary */
+  title?: string;
   stops: Stop[];
 }
 
@@ -42,6 +63,8 @@ export interface Trip {
   startDate: string;
   endDate: string;
   days: TripDay[];
+  /** Set when the trip was built from a pasted itinerary */
+  imported?: { country: string; region: string; sourceText: string };
 }
 
 /** Only a guard against a typo like year 20000: no real trip is this long. There is no cap on stops per day. */

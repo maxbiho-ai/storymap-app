@@ -23,7 +23,7 @@ export async function listTrips(): Promise<SavedTrip[]> {
 
 /** Insert (no id) or update; returns the saved trip's id */
 export async function saveTrip(trip: Trip, userId: string): Promise<string> {
-  const row = { name: trip.name.trim() || "My photo trip", start_date: trip.startDate, end_date: trip.endDate, plan: { days: trip.days }, updated_at: new Date().toISOString() };
+  const row = { name: trip.name.trim() || "My photo trip", start_date: trip.startDate, end_date: trip.endDate, plan: { days: trip.days, ...(trip.imported ? { imported: trip.imported } : {}) }, updated_at: new Date().toISOString() };
   const sb = getSupabase();
   if (trip.id) {
     const { error } = await sb.from("planned_trips").update(row).eq("id", trip.id);
@@ -38,8 +38,8 @@ export async function saveTrip(trip: Trip, userId: string): Promise<string> {
 export async function loadTrip(id: string): Promise<Trip> {
   const { data, error } = await getSupabase().from("planned_trips").select("id, name, start_date, end_date, plan").eq("id", id).single();
   if (error) throw new Error(error.message);
-  const r = data as { id: string; name: string; start_date: string; end_date: string; plan: { days?: TripDay[] } };
-  return { id: r.id, name: r.name, startDate: r.start_date, endDate: r.end_date, days: r.plan?.days ?? [] };
+  const r = data as { id: string; name: string; start_date: string; end_date: string; plan: { days?: TripDay[]; imported?: Trip["imported"] } };
+  return { id: r.id, name: r.name, startDate: r.start_date, endDate: r.end_date, days: r.plan?.days ?? [], imported: r.plan?.imported };
 }
 
 export async function deleteTrip(id: string): Promise<void> {

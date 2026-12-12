@@ -20,6 +20,8 @@ import CountryLayer, { type CountryPill } from "./CountryLayer";
 import TripLayer from "@/components/trip/TripLayer";
 import ReadyRouteLayer from "@/components/routes/ReadyRouteLayer";
 import { destination } from "@/lib/sunMoon";
+import PlannedTripMapLayer from "@/modules/itinerary-planner/components/PlannedTripMapLayer";
+import ItineraryErrorBoundary from "@/modules/itinerary-planner/components/ErrorBoundary";
 import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { MAP_ID } from "./constants";
 
@@ -512,6 +514,9 @@ export default function MapView({ pins, groups, selected, stack, countryCounts, 
       )}
 
       <TripLayer />
+      <ItineraryErrorBoundary silent>
+        <PlannedTripMapLayer />
+      </ItineraryErrorBoundary>
       <ReadyRouteLayer />
 
       {markersVisible && items.map(renderItem)}

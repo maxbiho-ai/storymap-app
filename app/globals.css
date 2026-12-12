@@ -37,3 +37,13 @@
   50% { transform: scale(1.35); }
   100% { transform: scale(1); }
 }
+
+/* Itinerary stop card: the popup content brings its own dark surface */
+.itinerary-popup .mapboxgl-popup-content {
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+.itinerary-popup .mapboxgl-popup-tip {
+  border-top-color: #0f172a;
+}

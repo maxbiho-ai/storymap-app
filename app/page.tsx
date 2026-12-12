@@ -46,6 +46,8 @@ import { useBookStore } from "@/store/bookStore";
 import { useBookUrl } from "@/hooks/useBookUrl";
 import { isEmptySpec, type BookSpec } from "@/lib/book";
 import BookPicker from "@/components/book/BookPicker";
+import ItineraryModuleRoot from "@/modules/itinerary-planner/components/ItineraryModuleRoot";
+import { useImportStore } from "@/modules/itinerary-planner/store";
 
 // The book (and its 3-D leaf) loads only when opened
 const StoryBook = dynamic(() => import("@/components/book/StoryBook"), { ssr: false });
@@ -124,6 +126,7 @@ function StoryMap() {
   const showTimeline = useMapStore((s) => s.showTimeline);
   const isDesktop = useIsDesktop();
   const tripOpen = useTripStore((s) => s.open);
+  const reviewingImport = useImportStore((s) => s.draft !== null);
   const setTripOpen = useTripStore((s) => s.setOpen);
   const activeRoute = useRoutesStore((s) => s.active);
   const setRoutesGalleryOpen = useRoutesStore((s) => s.setGalleryOpen);
@@ -425,6 +428,16 @@ function StoryMap() {
     useMapStore.getState().endWalk();
   }, [activeRoute, setTripOpen, select]);
 
+  // An imported itinerary under review takes the right side, like the planner it becomes
+  useEffect(() => {
+    if (!reviewingImport) return;
+    useRoutesStore.getState().closeRoute();
+    useMapStore.getState().endWalk();
+    setTripOpen(false);
+    setUploadOpen(false);
+    select(null);
+  }, [reviewingImport, setTripOpen, select]);
+
   // Guest tried to like / save / comment → login
   const loginRequest = useMapStore((s) => s.loginRequest);
   useEffect(() => {
@@ -537,6 +550,7 @@ function StoryMap() {
     (uploaded: Photo[]) => {
       refresh();
       void refreshAccess();
+      useImportStore.getState().photosChanged();
       setUploadOpen(false);
       if (!map || !uploaded.length) return;
 
@@ -728,6 +742,11 @@ function StoryMap() {
             <span className="hidden lg:inline">Plan a Photo Trip</span>
             <span className="lg:hidden">Plan</span>
           </button>
+          <button type="button" onClick={() => useImportStore.getState().openModal("paste")} title="Turn a ChatGPT / Claude / Gemini itinerary into a photo map" className={`${TB_BASE} ${TB_IDLE} hidden xl:flex`}>
+            <span aria-hidden className="text-[13px]">✨</span>
+            <span className="hidden 2xl:inline">Import AI Itinerary</span>
+            <span className="2xl:hidden">Import AI</span>
+          </button>
           <button type="button" onClick={toggleUpload} className={`${TB_BASE} ${TB_PRIMARY} px-3`}>
             <span className="text-base leading-none">+</span>
             <span className="hidden sm:inline">Upload</span>
@@ -838,6 +857,9 @@ function StoryMap() {
                     <button type="button" onClick={() => { setMobilePanel(null); toggleTrip(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>🧭</span> Plan a Photo Trip
                     </button>
+                    <button type="button" onClick={() => { setMobilePanel(null); useImportStore.getState().openModal("paste"); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
+                      <span aria-hidden>✨</span> Import AI Itinerary
+                    </button>
                     <button type="button" onClick={() => { setMobilePanel(null); onBookButton(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>📖</span> StoryBook{filteredSpec ? <span className="ml-auto text-xs font-normal text-amber-300">current results</span> : null}
                     </button>
@@ -882,6 +904,7 @@ function StoryMap() {
       {!pickMode && !gpsEdit && <TripPlanner user={user} onRequireLogin={() => setAuthOpen(true)} isAdmin={access.isAdmin} />}
       {!pickMode && !gpsEdit && <ReadyRoutePanel />}
       <ReadyRoutesGallery />
+      {!pickMode && !gpsEdit && <ItineraryModuleRoot userId={userId} onRequireLogin={() => setAuthOpen(true)} />}
 
       {selectedPhoto && !pickMode && !gpsEdit && <PhotoDrawer photo={selectedPhoto} stack={selectedStack} onClose={() => select(null)} />}
 

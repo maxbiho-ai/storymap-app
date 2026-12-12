@@ -12,6 +12,7 @@ import { generateTripRoute, suggestPhotoSpots, type ScoutSpotDto } from "@/lib/a
 import { exportTripXlsx } from "@/lib/tripExcel";
 import { useMapStore } from "@/store/mapStore";
 import StopCard from "./StopCard";
+import PlannerImportActions from "@/modules/itinerary-planner/components/PlannerImportActions";
 import { deleteTrip, listTrips, loadTrip, saveTrip, type SavedTrip } from "@/lib/tripApi";
 import { googleMapsRouteUrl } from "@/hooks/useCollectionPhotos";
 import type { PlaceSuggestion } from "@/lib/geocode";
@@ -327,6 +328,8 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
             <input type="date" value={trip.endDate} min={trip.startDate} onChange={(e) => e.target.value && setDates(trip.startDate, e.target.value)} className={`${inputCls} mt-0.5 w-full [color-scheme:dark]`} />
           </label>
         </div>
+
+        <PlannerImportActions />
 
         {/* AI Trip Assistant */}
         <div className="rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-3">

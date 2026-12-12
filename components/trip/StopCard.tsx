@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { distKm, type Pin } from "@/lib/pins";
 import { MAX_REF_PHOTOS, fmtDuration, parseDuration, solarFor, type Stop, type TimedStop } from "@/lib/trip";
 import { blobToRefPhoto, imageFromPaste, readClipboardImage, urlToRefPhoto } from "@/lib/refPhotos";
+import { BEST_TIME_META, CATEGORY_LABEL } from "@/modules/itinerary-planner/types";
 
 const field = "w-full rounded-md border border-white/10 bg-neutral-900 px-2 py-1 text-xs text-white outline-none placeholder:text-neutral-600 focus:border-amber-300";
 const tiny = "rounded-md bg-white/10 px-2 py-1 text-[11px] font-medium text-neutral-100 hover:bg-white/20 disabled:opacity-40";
@@ -88,6 +89,17 @@ export default function StopCard({ stop: s, index, count, color, timed, pins, on
           <button type="button" onClick={onRemove} aria-label={`Remove ${s.name}`} className="h-7 w-7 rounded text-neutral-400 hover:bg-white/10 hover:text-red-300">×</button>
         </span>
       </div>
+
+      {s.spot && (
+        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-neutral-400">
+          <span>{CATEGORY_LABEL[s.spot.category]}</span>
+          {s.spot.isPhotoSpot && (
+            <span className="rounded bg-[#FACC15] px-1.5 py-0.5 font-bold text-neutral-900">
+              📷 {BEST_TIME_META[s.spot.bestTime].label}
+            </span>
+          )}
+        </p>
+      )}
 
       <div className="mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-1.5 md:grid-cols-[auto_8rem_1fr]">
         <label className="text-[10px] text-neutral-400">
