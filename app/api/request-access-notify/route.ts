@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { userClient } from "@/lib/server/creatorAccess";
+import { sendAdminTelegram, telegramConfigured } from "@/lib/server/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
   const { data: first } = await u.client.rpc("mark_request_notified", { p_id: row.id });
   if (first !== true) return NextResponse.json({ ok: true, notified: [] });
 
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://my-storymap.netlify.app").replace(/\/+$/, "");
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://storymap.mscape.net").replace(/\/+$/, "");
   const name = row.full_name?.trim() || "(no name)";
   const msg = row.message?.trim() || "(no message)";
   const tasks: Promise<string>[] = [];
@@ -68,16 +69,10 @@ export async function POST(req: Request) {
     );
   }
 
-  const tgToken = process.env.TELEGRAM_BOT_TOKEN;
-  const tgChat = process.env.TELEGRAM_CHAT_ID;
-  if (tgToken && tgChat) {
-    tasks.push(
-      withTimeout(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ chat_id: tgChat, text: `StoryMap access request\n${name} <${row.email}>\n${msg}\n${site}`, disable_web_page_preview: true }),
-      }).then((r) => (r.ok ? "telegram" : Promise.reject(new Error(`Telegram ${r.status}`)))),
-    );
+  // Telegram follows the Admin panel setting (and is sent if the setting cannot be read)
+  if (telegramConfigured()) {
+    const { data: on } = await u.client.rpc("whatsapp_request_alerts_on");
+    if (on !== false) tasks.push(sendAdminTelegram("StoryMap: new access request").then(() => "telegram"));
   }
 
   const results = await Promise.allSettled(tasks);

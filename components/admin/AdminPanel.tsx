@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { getSupabase } from "@/lib/supabase/client";
 import { isUnlimited } from "@/lib/beta";
+import AlertSettings from "./AlertSettings";
 
 interface AccessRequest { id: string; user_id: string; email: string; full_name: string | null; message: string | null; created_at: string }
 interface Creator { id: string; email: string; full_name: string | null; username: string; is_admin: boolean; can_upload: boolean; photo_quota: number | null; photo_count: number }
@@ -127,6 +128,8 @@ export default function AdminPanel({ onClose }: { onClose: () => void }) {
         </div>
         {error && <p className="rounded-lg bg-red-950/80 px-3 py-2 text-xs text-red-200">{error}</p>}
         {loading && <p className="text-sm text-neutral-400">Loading…</p>}
+
+        <AlertSettings />
 
         <Section title="Pending access requests" count={requests.length}>
           {!requests.length && !loading && <p className="text-xs text-neutral-500">No pending requests.</p>}

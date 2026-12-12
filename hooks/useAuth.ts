@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase/client";
+import { reportSignIn } from "@/lib/loginAlert";
 
 /**
  * המשתמש המחובר, מתעדכן אוטומטית בהתחברות / התנתקות / רענון טוקן.
@@ -18,11 +19,13 @@ export function useAuth() {
     supabase.auth.getSession().then(({ data }) => {
       setUser(data.session?.user ?? null);
       setLoading(false);
+      if (data.session) reportSignIn(data.session);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
       if (event === "PASSWORD_RECOVERY") setRecovery(true);
       if (event === "SIGNED_OUT") setRecovery(false);
+      if (event === "SIGNED_IN" && session) reportSignIn(session);
     });
     return () => sub.subscription.unsubscribe();
   }, []);

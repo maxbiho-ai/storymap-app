@@ -65,7 +65,7 @@ export function contentLabPayload(photo: Photo, imageUrl: string, folder: Conten
     exif: clean(exif),
     tags: photo.tags ?? [],
     credit: clean(photo.photographer_name),
-    storymap_url: "https://my-storymap.netlify.app/",
+    storymap_url: "https://storymap.mscape.net/",
   };
 }
 
@@ -96,7 +96,7 @@ export function collageContentLabUrl(c: CollageContentLabInfo, folder: ContentLa
     tags: [...new Set(c.tags)].slice(0, 20),
     credit: clean(c.credit),
     photo_ids: c.photoIds,
-    storymap_url: "https://my-storymap.netlify.app/",
+    storymap_url: "https://storymap.mscape.net/",
   };
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(payload)) {
