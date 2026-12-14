@@ -8,6 +8,7 @@ import type { TimeOfDay } from "@/lib/timeOfDay";
 import TimeIcon from "@/components/map/TimeIcon";
 import { MAP_ID } from "@/components/map/constants";
 import CollageStudio from "@/components/collage/CollageStudio";
+import { photoAlt } from "@/lib/photoText";
 
 interface Props {
   /** Photos matching the active filters, newest first (already capped at 500) */
@@ -244,7 +245,7 @@ export default function FloatingGallery({ gridPins, matchCount, summary, totalPi
                                 className="flex w-full items-center gap-2.5 rounded-xl px-1.5 py-1.5 text-start hover:bg-white/10"
                               >
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={pl.cover.thumb_url ?? pl.cover.photo_url} alt="" loading="lazy" className="h-11 w-11 shrink-0 rounded-lg bg-neutral-800 object-cover" />
+                                <img src={pl.cover.thumb_url ?? pl.cover.photo_url} alt={photoAlt(pl.cover)} loading="lazy" className="h-11 w-11 shrink-0 rounded-lg bg-neutral-800 object-cover" />
                                 <span className="min-w-0 flex-1">
                                   <span className="flex items-center justify-between gap-2">
                                     <span className="truncate text-xs font-medium" dir="auto">{pl.name}</span>
@@ -293,7 +294,7 @@ export default function FloatingGallery({ gridPins, matchCount, summary, totalPi
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={p.thumb_url ?? p.photo_url}
-                        alt={p.title ?? p.location_name ?? ""}
+                        alt={photoAlt(p)}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       />

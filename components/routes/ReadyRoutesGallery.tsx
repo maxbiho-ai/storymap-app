@@ -127,7 +127,7 @@ function RouteCard({ route: r, onOpen, admin }: { route: CuratedRoute; onOpen: (
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-800">
         {r.cover_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={r.cover_url} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+          <img src={r.cover_url} alt={r.country ? `${r.title}, ${r.country}` : r.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
         <RouteLine days={r.plan.days} className="absolute bottom-2 right-2 h-14 w-24 rounded-lg bg-black/55 p-1 backdrop-blur-sm" />

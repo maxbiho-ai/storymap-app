@@ -6,6 +6,7 @@ import type { Pin } from "@/lib/pins";
 import { getTimeOfDay } from "@/lib/timeOfDay";
 import { useMapStore } from "@/store/mapStore";
 import TimeIcon from "./TimeIcon";
+import { photoAlt } from "@/lib/photoText";
 
 interface Props {
   photo: Pin;
@@ -64,7 +65,7 @@ function PhotoPin({ photo, longitude, latitude, count = 1, position, highlighted
             style={{ transform: "rotate(-3deg)" }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo.thumb_url ?? photo.photo_url} alt="" draggable={false} loading="lazy" className="h-full w-full object-cover" />
+            <img src={photo.thumb_url ?? photo.photo_url} alt={photoAlt(photo)} draggable={false} loading="lazy" className="h-full w-full object-cover" />
           </span>
         </span>
         {/* Tail */}

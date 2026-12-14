@@ -13,6 +13,7 @@ import { getSolarPhase, solarPhaseLabel } from "@/lib/timeOfDay";
 import { uid } from "@/lib/trip";
 import type { Photo } from "@/types/photo";
 import { MAP_ID } from "./constants";
+import { photoAlt } from "@/lib/photoText";
 
 const NEW_LIMIT = 30;
 const RADII = [2, 10, 50] as const;
@@ -192,7 +193,7 @@ function NewPhotos({ onClose }: { onClose: () => void }) {
                 className={`flex w-full flex-col gap-1.5 rounded-xl p-1.5 text-start hover:bg-white/5 md:flex-row md:items-center md:gap-3 ${selectedId === p.id ? "bg-white/10" : ""}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.thumb_url ?? p.photo_url} alt="" loading="lazy" className="h-24 w-full rounded-lg bg-neutral-800 object-cover md:h-16 md:w-16 md:shrink-0" />
+                <img src={p.thumb_url ?? p.photo_url} alt={photoAlt(p)} loading="lazy" className="h-24 w-full rounded-lg bg-neutral-800 object-cover md:h-16 md:w-16 md:shrink-0" />
                 <span className="min-w-0 flex-1 space-y-0.5">
                   <span className="block truncate text-xs font-medium" dir="auto">{p.location_name ?? p.title ?? "Untitled"}</span>
                   <span className="flex flex-wrap items-center gap-1 text-[11px] text-neutral-400">
@@ -345,7 +346,7 @@ function AroundMe({ onClose, toast }: { onClose: () => void; toast: (m: string) 
             <li key={p.id} className={`rounded-xl p-1.5 ${selectedId === p.id ? "bg-white/10" : "hover:bg-white/5"}`}>
               <button type="button" onClick={() => open(p)} className="flex w-full items-center gap-2.5 text-start">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.thumb_url ?? p.photo_url} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg bg-neutral-800 object-cover" />
+                <img src={p.thumb_url ?? p.photo_url} alt={photoAlt(p)} loading="lazy" className="h-12 w-12 shrink-0 rounded-lg bg-neutral-800 object-cover" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-medium" dir="auto">{p.location_name ?? p.title ?? "Untitled"}</span>
                   <span className="flex flex-wrap items-center gap-1 text-[11px] text-neutral-400">

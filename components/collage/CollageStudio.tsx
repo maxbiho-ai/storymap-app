@@ -22,6 +22,7 @@ import {
   type CollageItem,
   type CollageOptions,
 } from "@/lib/collage";
+import { photoAlt } from "@/lib/photoText";
 
 type Loaded = { img: HTMLImageElement; w: number; h: number } | "error";
 type Credit = "storymap" | "photographer" | "off";
@@ -344,7 +345,7 @@ export default function CollageStudio({ pins, defaultTitle, onClose }: { pins: P
                 {selected.map((p, i) => (
                   <li key={p.id} className="relative shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.thumb_url ?? p.photo_url} alt={p.location_name ?? ""} className="h-16 w-16 rounded-lg object-cover" />
+                    <img src={p.thumb_url ?? p.photo_url} alt={photoAlt(p)} className="h-16 w-16 rounded-lg object-cover" />
                     <span className="absolute left-1 top-1 rounded bg-black/70 px-1 text-[10px] font-bold">{i + 1}</span>
                     <div className="mt-1 flex justify-between">
                       <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move earlier" className="rounded px-1 text-xs text-neutral-300 hover:bg-white/10 disabled:opacity-30">◀</button>
@@ -365,7 +366,7 @@ export default function CollageStudio({ pins, defaultTitle, onClose }: { pins: P
                     <li key={p.id}>
                       <button type="button" onClick={() => toggle(p)} aria-pressed={inIt} disabled={!inIt && selected.length >= MAX_COLLAGE_PHOTOS} className={`relative block aspect-square w-full overflow-hidden rounded-lg disabled:opacity-40 ${inIt ? "ring-2 ring-amber-300" : ""}`}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={p.thumb_url ?? p.photo_url} alt={p.location_name ?? ""} loading="lazy" className="h-full w-full object-cover" />
+                        <img src={p.thumb_url ?? p.photo_url} alt={photoAlt(p)} loading="lazy" className="h-full w-full object-cover" />
                         {inIt && <span className="absolute right-0.5 top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-amber-300 text-[10px] font-bold text-neutral-900">✓</span>}
                       </button>
                     </li>

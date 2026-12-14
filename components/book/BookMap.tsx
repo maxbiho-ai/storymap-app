@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Map, { Marker, NavigationControl, type MapRef } from "react-map-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
 /** Street / landmark level: the exact bridge, viewpoint or trailhead, not a city overview */

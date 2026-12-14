@@ -25,6 +25,7 @@ import {
   routeToKml,
   type CuratedRoute,
 } from "@/lib/readyRoutes";
+import { routePath } from "@/lib/site";
 
 const UTM_SOURCES = [
   { key: "", label: "No UTM" },
@@ -161,7 +162,7 @@ export default function ReadyRoutePanel() {
       <div {...panel.headerProps} className="relative shrink-0 md:cursor-move">
         {route.cover_url && !collapsed && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={route.cover_url} alt="" className="h-28 w-full object-cover md:h-36" />
+          <img src={route.cover_url} alt={route.country ? `${route.title}, ${route.country}` : route.title} className="h-28 w-full object-cover md:h-36" />
         )}
         <div className={`${route.cover_url && !collapsed ? "absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/40 to-transparent" : ""}`} />
         <div className={`${route.cover_url && !collapsed ? "absolute inset-x-0 bottom-0" : ""} flex items-end gap-2 px-4 py-3`}>
@@ -184,6 +185,11 @@ export default function ReadyRoutePanel() {
       {!collapsed && (
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 pb-4">
           {route.description && <p className="text-xs leading-relaxed text-neutral-300">{route.description}</p>}
+          {route.published && (
+            <a href={routePath(route.slug)} target="_blank" rel="noopener" className="inline-block text-[11px] text-neutral-400 underline underline-offset-4 hover:text-white">
+              Route page ↗
+            </a>
+          )}
 
           {/* One-click actions, for everyone */}
           <div className="flex flex-wrap items-center gap-1.5">
@@ -262,7 +268,7 @@ export default function ReadyRoutePanel() {
                           <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-neutral-950" style={{ background: color }}>{si + 1}</span>
                           {s.thumb && (
                             // eslint-disable-next-line @next/next/no-img-element
-                            <img src={s.thumb} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                            <img src={s.thumb} alt={s.name} loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
                           )}
                           <span className="min-w-0 flex-1">
                             <span className="flex flex-wrap items-center gap-1.5">

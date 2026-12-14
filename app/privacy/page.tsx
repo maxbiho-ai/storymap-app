@@ -3,6 +3,8 @@ import Link from "next/link";
 export const metadata = {
   title: "Privacy Policy · StoryMap",
   description: "How StoryMap uses your Google sign-in and your photos' location data.",
+  alternates: { canonical: "https://map.mscape.net/privacy" },
+  openGraph: { title: "Privacy Policy · StoryMap", url: "https://map.mscape.net/privacy", siteName: "StoryMap", type: "website" },
 };
 
 const UPDATED = "25 November 2026";

@@ -21,23 +21,8 @@ import { streetViewUrl } from "@/lib/walk";
 import ContentLabRow from "./ContentLabRow";
 import { useRoutesStore } from "@/store/routesStore";
 import { useSourceFolder } from "@/hooks/useSourceFolder";
-
-function exposureLine(p: Photo): string {
-  return [
-    p.focal_length && `${Number(p.focal_length)}mm`,
-    p.aperture && `f/${Number(p.aperture)}`,
-    p.shutter_speed,
-    p.iso && `ISO ${p.iso}`,
-  ].filter(Boolean).join("  ·  ");
-}
-
-function cameraLine(p: Photo): string {
-  return [p.camera_make, p.camera_model]
-    .filter(Boolean)
-    .join(" ")
-    // "NIKON CORPORATION NIKON Z 7_2" → "NIKON Z 7_2"
-    .replace(/^(\w+)( CORPORATION| Corporation)? \1 /i, "$1 ");
-}
+import { cameraLine, exposureLine, photoAlt } from "@/lib/photoText";
+import { photoPath } from "@/lib/site";
 
 const imagesOf = (p: Photo) => (p.image_urls?.length ? p.image_urls : [p.photo_url]);
 
@@ -135,7 +120,7 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
 
   // Every image of every photo on this pin, as one sequence
   const slides = useMemo(
-    () => stack.flatMap((p) => imagesOf(p).map((src, i) => ({ photoId: p.id, photo: p, i, src, alt: p.title ?? p.location_name ?? "", caption: p.title, location: p.location_name }))),
+    () => stack.flatMap((p) => imagesOf(p).map((src, i) => ({ photoId: p.id, photo: p, i, src, alt: photoAlt(p), caption: p.title, location: p.location_name }))),
     [stack],
   );
   const offset = slides.findIndex((s) => s.photoId === photo.id);
@@ -218,7 +203,7 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
         )}
         <button type="button" onClick={() => setLightbox(true)} className="absolute inset-0 cursor-zoom-in" aria-label="Open photo full screen">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={images[idx]} src={images[idx]} alt={photo.title ?? heading} className="h-full w-full bg-neutral-900 object-cover" />
+          <img key={images[idx]} src={images[idx]} alt={photoAlt(photo)} className="h-full w-full bg-neutral-900 object-cover" />
         </button>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-neutral-950 to-transparent" />
 
@@ -324,6 +309,11 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
               <IconButton label={infoOpen ? "Hide story" : "Show story"} onClick={() => setInfoOpen((o) => !o)} active={infoOpen}>
                 {Icon.info}
               </IconButton>
+            )}
+            {!photo.is_private && (
+              <a href={photoPath(photo.id)} target="_blank" rel="noopener" aria-label="Open the photo's own page" title="Photo page" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-neutral-400 hover:bg-white/10 hover:text-white max-md:h-10 max-md:w-10">
+                <span aria-hidden>↗</span>
+              </a>
             )}
             <IconButton label={copied === "loc" ? "Copied" : "Copy location"} onClick={() => copy("loc", photo.location_name ?? heading)} active={copied === "loc"}>
               {copied === "loc" ? Icon.check : Icon.copy}

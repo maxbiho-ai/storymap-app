@@ -1,7 +1,7 @@
-import "mapbox-gl/dist/mapbox-gl.css";
 import "./globals.css";
 
 export const metadata = {
+  metadataBase: new URL("https://map.mscape.net"),
   title: "StoryMap",
   description: "Every photo, on the spot where it was taken.",
 };

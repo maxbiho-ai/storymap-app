@@ -3,6 +3,7 @@
 import { memo } from "react";
 import { Marker } from "react-map-gl";
 import type { Pin } from "@/lib/pins";
+import { photoAlt } from "@/lib/photoText";
 
 interface Props {
   longitude: number;
@@ -43,7 +44,7 @@ function ClusterPin({ longitude, latitude, count, preview, onClick, dimmed }: Pr
             style={{ transform: `rotate(${tilts[i]}deg) translate(${(i - 1) * 3}px, ${-i * 2}px)`, zIndex: i }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={p.thumb_url ?? p.photo_url} alt="" draggable={false} loading="lazy" className="h-full w-full object-cover" />
+            <img src={p.thumb_url ?? p.photo_url} alt={photoAlt(p)} draggable={false} loading="lazy" className="h-full w-full object-cover" />
           </span>
         ))}
         <span className="absolute -top-2 -end-2 z-10 min-w-[24px] rounded-full bg-amber-300 px-1.5 py-0.5 text-center text-xs font-bold text-neutral-900 shadow ring-2 ring-white">

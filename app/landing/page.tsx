@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Features & Pricing · StoryMap",
   description:
     "Your travel archive, mapped by light. 4K EXIF/GPS mapping, Golden Hour and Blue Hour tagging, AI visual search, Collage Studio and curated photography itineraries.",
+  alternates: { canonical: "https://map.mscape.net/landing" },
   openGraph: {
     title: "StoryMap: Your Travel Archive, Mapped by Light & Ready to Explore",
     description: "4K EXIF/GPS mapping, solar-phase tagging, AI visual search, Collage Studio and Ready Routes for photographers.",
