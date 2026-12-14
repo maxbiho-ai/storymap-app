@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { userClient } from "@/lib/server/creatorAccess";
-import { sendAdminTelegram, telegramConfigured } from "@/lib/server/telegram";
+import { alertWho, sendAdminTelegram, telegramConfigured } from "@/lib/server/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
   // Telegram follows the Admin panel setting (and is sent if the setting cannot be read)
   if (telegramConfigured()) {
     const { data: on } = await u.client.rpc("whatsapp_request_alerts_on");
-    if (on !== false) tasks.push(sendAdminTelegram("StoryMap: new access request").then(() => "telegram"));
+    if (on !== false) tasks.push(sendAdminTelegram(`StoryMap: new access request — ${alertWho(auth.user.email ?? row.email, row.full_name)}`).then(() => "telegram"));
   }
 
   const results = await Promise.allSettled(tasks);

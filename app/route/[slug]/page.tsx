@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import EcosystemPill from "@/components/EcosystemPill";
+import AppSwitcher from "@/components/AppSwitcher";
 import JsonLd from "@/components/seo/JsonLd";
 import { clip } from "@/lib/photoText";
 import { allStops, fmtKm, FREE_TIPS, LIGHT_ICON, routeDistanceKm, TIP_ICON, type CuratedRoute } from "@/lib/readyRoutes";
@@ -19,7 +19,7 @@ const summary = (r: CuratedRoute) =>
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await getPublishedRoute((await params).slug);
   if (!r) return { title: `Route not found · ${SITE_NAME}`, robots: { index: false } };
-  const title = `${r.title}${r.country ? ` — ${r.country}` : ""} | 4K Travel Photography & GPS Route | ${SITE_NAME}`;
+  const title = `${r.title}${r.country ? ` — ${r.country}` : ""} | Travel Photography & GPS Route | ${SITE_NAME}`;
   const description = clip(summary(r));
   const url = absoluteUrl(routePath(r.slug));
   return {
@@ -77,12 +77,15 @@ export default async function RoutePage({ params }: Props) {
   };
 
   return (
-    <main className="min-h-dvh bg-neutral-950 px-4 pb-28 pt-6 text-neutral-200">
+    <main className="min-h-dvh bg-neutral-950 px-4 pb-12 pt-6 text-neutral-200">
       <JsonLd data={jsonLd} />
       <article className="mx-auto max-w-3xl">
-        <a href="/" className="text-xs font-black tracking-[0.25em] text-white">
-          STORY<span className="text-amber-300">MAP</span>
-        </a>
+        <div className="flex flex-col items-start gap-2">
+          <a href="/" className="text-xs font-black tracking-[0.25em] text-white">
+            STORY<span className="text-amber-300">MAP</span>
+          </a>
+          <AppSwitcher />
+        </div>
         {r.country && <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-300">Photography route · {r.country}</p>}
         <h1 className="mt-1 text-2xl font-semibold text-white sm:text-3xl" dir="auto">{r.title}</h1>
         <p className="mt-1 text-sm text-neutral-400">
@@ -158,7 +161,6 @@ export default async function RoutePage({ params }: Props) {
           </section>
         )}
       </article>
-      <EcosystemPill className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 max-w-[calc(100vw-1rem)]" />
     </main>
   );
 }

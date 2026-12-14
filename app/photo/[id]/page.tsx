@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import EcosystemPill from "@/components/EcosystemPill";
+import AppSwitcher from "@/components/AppSwitcher";
 import JsonLd from "@/components/seo/JsonLd";
 import { cameraLine, captureInfo, clip, exposureLine, photoAlt, photoCountry, photoHeading, photoStory } from "@/lib/photoText";
 import { getPhotosAt, getPublicPhoto } from "@/lib/server/publicContent";
@@ -16,7 +16,7 @@ type Props = { params: Promise<{ id: string }> };
 function pageTitle(p: Photo) {
   const heading = photoHeading(p);
   const place = p.location_name?.trim();
-  return `${heading}${place && place !== heading ? ` — ${place}` : ""} | 4K Travel Photography & GPS Route | ${SITE_NAME}`;
+  return `${heading}${place && place !== heading ? ` — ${place}` : ""} | Travel Photography & GPS Route | ${SITE_NAME}`;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -98,12 +98,15 @@ export default async function PhotoPage({ params }: Props) {
   };
 
   return (
-    <main className="min-h-dvh bg-neutral-950 px-4 pb-28 pt-6 text-neutral-200">
+    <main className="min-h-dvh bg-neutral-950 px-4 pb-12 pt-6 text-neutral-200">
       <JsonLd data={jsonLd} />
       <article className="mx-auto max-w-4xl">
-        <a href="/" className="text-xs font-black tracking-[0.25em] text-white">
-          STORY<span className="text-amber-300">MAP</span>
-        </a>
+        <div className="flex flex-col items-start gap-2">
+          <a href="/" className="text-xs font-black tracking-[0.25em] text-white">
+            STORY<span className="text-amber-300">MAP</span>
+          </a>
+          <AppSwitcher />
+        </div>
         <h1 className="mt-5 text-2xl font-semibold text-white sm:text-3xl" dir="auto">{heading}</h1>
         {p.location_name && (
           <p className="mt-1 text-sm text-neutral-400" dir="auto">
@@ -155,7 +158,6 @@ export default async function PhotoPage({ params }: Props) {
           </section>
         )}
       </article>
-      <EcosystemPill className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 max-w-[calc(100vw-1rem)]" />
     </main>
   );
 }

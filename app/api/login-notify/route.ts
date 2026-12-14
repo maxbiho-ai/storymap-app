@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { userClient } from "@/lib/server/creatorAccess";
-import { sendAdminTelegram, telegramConfigured } from "@/lib/server/telegram";
+import { alertWho, sendAdminTelegram, telegramConfigured } from "@/lib/server/telegram";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -8,6 +8,8 @@ export const maxDuration = 20;
 
 interface Alert {
   is_new: boolean;
+  email: string | null;
+  name: string | null;
 }
 
 /**
@@ -27,7 +29,12 @@ export async function POST(req: Request) {
     const { data, error } = await u.client.rpc("claim_login_alert");
     if (error) throw new Error(error.message);
     const a = data as Alert | null;
-    if (a) await sendAdminTelegram(`StoryMap: ${a.is_new ? "new user" : "sign-in"}`);
+    if (a) {
+      const { data: profile } = await u.client.from("profiles").select("is_admin, full_name").eq("id", auth.user.id).maybeSingle<{ is_admin: boolean; full_name: string | null }>();
+      const email = auth.user.email ?? a.email;
+      const admin = profile?.is_admin || (email && email.toLowerCase() === process.env.ADMIN_EMAIL?.trim().toLowerCase());
+      await sendAdminTelegram(`StoryMap: ${a.is_new ? "new user" : "sign-in"} — ${alertWho(email, profile?.full_name || a.name)}${admin ? " (Admin)" : ""}`);
+    }
   } catch (err) {
     console.error("[login-notify]", err instanceof Error ? err.message : err);
   }

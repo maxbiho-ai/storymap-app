@@ -46,7 +46,7 @@ import { useBookStore } from "@/store/bookStore";
 import { useBookUrl } from "@/hooks/useBookUrl";
 import { isEmptySpec, type BookSpec } from "@/lib/book";
 import BookPicker from "@/components/book/BookPicker";
-import EcosystemPill from "@/components/EcosystemPill";
+import AppSwitcher from "@/components/AppSwitcher";
 import ItineraryModuleRoot from "@/modules/itinerary-planner/components/ItineraryModuleRoot";
 import { useImportStore } from "@/modules/itinerary-planner/store";
 
@@ -716,9 +716,12 @@ function StoryMap() {
       {/* Top bar */}
       {isDesktop && (
       <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start gap-2.5 p-3 md:p-4 ${pickMode || gpsEdit ? "opacity-0 [&_*]:!pointer-events-none" : ""}`}>
-        <button type="button" onClick={resetAll} aria-label="StoryMap: reset to the full map" title="Reset the view" className="pointer-events-auto hidden shrink-0 rounded-xl bg-neutral-950/75 px-3.5 py-2 shadow-md shadow-black/25 ring-1 ring-white/[0.08] backdrop-blur transition-colors hover:bg-neutral-900/85 md:block">
+        <div className="hidden shrink-0 flex-col items-start gap-2 md:flex">
+        <button type="button" onClick={resetAll} aria-label="StoryMap: reset to the full map" title="Reset the view" className="pointer-events-auto rounded-xl bg-neutral-950/75 px-3.5 py-2 shadow-md shadow-black/25 ring-1 ring-white/[0.08] backdrop-blur transition-colors hover:bg-neutral-900/85">
           <span className="text-sm font-black tracking-[0.25em] text-white">STORY<span className="text-amber-300">MAP</span></span>
         </button>
+        <AppSwitcher />
+        </div>
         <div className="pointer-events-auto min-w-0 flex-1">
           <PhotoSearchBar value={filters} onChange={setFilters} resultCount={pins.length} loading={activeCollection ? listLoading : loading} />
           <div className="mt-0.5">
@@ -726,8 +729,7 @@ function StoryMap() {
           </div>
           {filterPills}
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
-        <div className="pointer-events-auto flex items-center gap-1.5 pt-0.5">
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 pt-0.5">
           <a href="/landing" className={`${TB_BASE} ${TB_IDLE} hidden md:flex`}>
             <span className="hidden xl:inline">Features &amp; Pricing</span>
             <span className="xl:hidden">Pricing</span>
@@ -775,8 +777,6 @@ function StoryMap() {
           <NotificationsBell onNavigate={onNotification} />
           <AuthButton user={user} loading={authLoading} onLogin={() => { setUploadAfterLogin(false); setAuthOpen(true); }} onSignOut={signOut} onAdmin={access.isAdmin ? () => setAdminOpen(true) : undefined} />
         </div>
-        <EcosystemPill />
-        </div>
       </header>
       )}
 
@@ -784,6 +784,7 @@ function StoryMap() {
       {!isDesktop && (
         <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] ${pickMode || gpsEdit ? "opacity-0 [&_*]:!pointer-events-none" : ""}`}>
           <div className="flex items-start justify-end gap-1.5">
+            <AppSwitcher className="mr-auto" />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -822,7 +823,6 @@ function StoryMap() {
               {user ? <span className="font-bold uppercase text-amber-300">{((user.user_metadata?.full_name as string | undefined) || user.email || "?").charAt(0)}</span> : "☰"}
             </button>
           </div>
-          <EcosystemPill className="mx-auto mt-1.5" />
           <div className="pointer-events-auto">{filterPills}</div>
 
           {searchOpen && (

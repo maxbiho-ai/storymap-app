@@ -8,6 +8,12 @@ export function telegramConfigured(): boolean {
   return Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID);
 }
 
+/** "user@example.com · Jane Doe". The name is the user's own text: kept to one short line so it cannot fake other lines */
+export function alertWho(email: string | null | undefined, name?: string | null): string {
+  const clean = name?.replace(/\s+/g, " ").trim().slice(0, 80);
+  return [email || "(no email)", clean].filter(Boolean).join(" · ");
+}
+
 export async function sendAdminTelegram(text: string): Promise<void> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chat = process.env.TELEGRAM_CHAT_ID;
