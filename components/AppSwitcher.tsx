@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 
 /** The MaxBi sites behind the 9-dot button */
 const APPS: { name: string; href: string; icon: string; current?: boolean }[] = [
-  { name: "STORYZOO", href: "https://zoo.mscape.net", icon: "🦒" },
-  { name: "STORYMAP", href: "https://map.mscape.net", icon: "🗺️", current: true },
-  { name: "GALLERY", href: "https://gallery.mscape.net", icon: "🖼️" },
-  { name: "MAXBITOSEE", href: "https://mscape.net", icon: "✦" },
-  { name: "CONTENT LAB", href: "https://lab.mscape.net", icon: "⚡" },
+  { name: "STORYZOO", href: "https://zoo.mscape.net", icon: "storyzoo" },
+  { name: "STORYMAP", href: "https://map.mscape.net", icon: "storymap", current: true },
+  { name: "GALLERY", href: "https://gallery.mscape.net", icon: "gallery" },
+  { name: "MAXBI TO SEE", href: "https://mscape.net", icon: "maxbi-to-see" },
+  { name: "CONTENT LAB", href: "https://lab.mscape.net", icon: "content-lab" },
 ];
 
 /** Google-style app switcher: a 9-dot button with a glass popover. Sits under the STORYMAP logo, opening to the right */
@@ -44,32 +44,30 @@ export default function AppSwitcher({ className = "" }: { className?: string }) 
         aria-label="MaxBi apps"
         aria-expanded={open}
         title="MaxBi apps"
-        className={`flex h-[46px] w-11 items-center justify-center rounded-2xl shadow-md shadow-black/25 ring-1 ring-white/[0.08] backdrop-blur-md transition-colors md:h-10 md:w-10 md:rounded-xl ${
-          open ? "bg-neutral-800/90 text-amber-300" : "bg-neutral-950/75 text-neutral-200 hover:bg-neutral-900/85 hover:text-white"
-        }`}
+        className={`flex h-[46px] w-11 items-center justify-center rounded-2xl shadow-md shadow-black/25 md:h-10 md:w-10 md:rounded-xl border bg-black/60 text-zinc-300 outline-none backdrop-blur-md transition-colors hover:border-white/25 hover:text-white focus-visible:border-white/40 ${open ? "border-white/25 text-white" : "border-white/10"}`}
       >
-        <svg viewBox="0 0 18 18" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
-          {[3, 9, 15].flatMap((y) => [3, 9, 15].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.8" />))}
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+          {[2.5, 8, 13.5].flatMap((y) => [2.5, 8, 13.5].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" />))}
         </svg>
       </button>
 
       {open && (
         <nav
           aria-label="MaxBi apps"
-          className="absolute left-0 top-full z-50 mt-2 grid w-[17rem] max-w-[calc(100vw-1rem)] grid-cols-3 gap-1.5 rounded-2xl border border-white/10 bg-neutral-950/80 p-2 shadow-2xl backdrop-blur-md"
+          className="absolute left-0 top-full z-50 mt-2 flex w-[19rem] max-w-[calc(100vw-1rem)] flex-wrap justify-center rounded-2xl border border-white/12 bg-zinc-950/90 p-2.5 shadow-2xl backdrop-blur-xl"
         >
           {APPS.map((a) => (
             <a
               key={a.name}
               href={a.href}
-              {...(a.current ? { "aria-current": "page" as const } : { target: "_blank", rel: "noopener noreferrer" })}
+              {...(a.current ? {} : { target: "_blank", rel: "noopener noreferrer" })}
               onClick={() => setOpen(false)}
-              className={`flex min-h-[4.5rem] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center transition-colors ${
-                a.current ? "bg-amber-300/15 text-amber-200 ring-1 ring-amber-300/50" : "text-neutral-200 hover:bg-white/10 hover:text-white"
-              }`}
+              aria-current={a.current ? "page" : undefined}
+              className="group flex w-1/3 flex-col items-center gap-1.5 rounded-xl py-2.5 outline-none transition-colors hover:bg-white/5 focus-visible:bg-white/10"
             >
-              <span aria-hidden className="text-xl leading-none">{a.icon}</span>
-              <span className="text-[9px] font-bold tracking-wide">{a.name}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/ecosystem-icons/${a.icon}.png`} alt="" width={36} height={36} className={`h-9 w-9 rounded-full ${a.current ? "ring-2 ring-amber-300/80 shadow-[0_0_14px_rgba(252,211,77,0.55)]" : ""}`} />
+              <span className={`whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.02em] ${a.current ? "text-white" : "text-zinc-400 group-hover:text-zinc-100"}`}>{a.name}</span>
             </a>
           ))}
         </nav>
