@@ -5,7 +5,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { clip } from "@/lib/photoText";
 import { allStops, fmtKm, FREE_TIPS, LIGHT_ICON, routeDistanceKm, TIP_ICON, type CuratedRoute } from "@/lib/readyRoutes";
 import { getPublicPhotoIds, getPublishedRoute } from "@/lib/server/publicContent";
-import { absoluteUrl, photoPath, routePath, SITE_NAME } from "@/lib/site";
+import { absoluteUrl, CREATOR_NAME, photoPath, routePath, SITE_NAME } from "@/lib/site";
 
 export const revalidate = 300;
 export const generateStaticParams = async () => [];
@@ -58,6 +58,7 @@ export default async function RoutePage({ params }: Props) {
     description: summary(r),
     ...(r.cover_url ? { image: r.cover_url } : {}),
     touristType: "Photographers",
+    provider: { "@type": "Person", name: CREATOR_NAME },
     itinerary: {
       "@type": "ItemList",
       numberOfItems: stops.length,

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OG_IMAGE } from "@/lib/site";
 import { GoogleCta, Pricing } from "@/components/landing/LandingClient";
 
 export const metadata: Metadata = {
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
     url: "https://map.mscape.net/landing",
     siteName: "StoryMap",
     type: "website",
+    images: [OG_IMAGE],
   },
 };
 

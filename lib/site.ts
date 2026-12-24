@@ -5,7 +5,8 @@
 export const CANONICAL_ORIGIN = "https://map.mscape.net";
 export const SITE_NAME = "StoryMap";
 export const CREDIT_TEXT = "MaxBi Photography";
-export const CREATOR_NAME = "MaxBi";
+export const CREATOR_NAME = "Max Bihovskiy";
+export const OG_IMAGE = { url: "/icons/icon-512.png", width: 512, height: 512, alt: SITE_NAME };
 
 export const absoluteUrl = (path: string) => `${CANONICAL_ORIGIN}${path}`;
 export const photoPath = (id: string) => `/photo/${id}`;
