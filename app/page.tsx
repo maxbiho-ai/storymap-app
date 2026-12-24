@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: absoluteUrl("/") },
-  openGraph: { title, description, url: absoluteUrl("/"), siteName: SITE_NAME, type: "website", images: [OG_IMAGE] },
+  openGraph: { title: "StoryMap · Travel Photography & GPS Photo Map", description, url: absoluteUrl("/"), siteName: SITE_NAME, type: "website", images: [OG_IMAGE] },
 };
 
 const author = { "@type": "Person", "@id": absoluteUrl("/#author"), name: CREATOR_NAME };
