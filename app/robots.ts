@@ -3,8 +3,12 @@ import { absoluteUrl, CANONICAL_ORIGIN } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    // One group for everyone: a bot with its own group would ignore the "*" disallow lines
-    rules: { userAgent: ["*", "OAI-SearchBot", "GPTBot", "ChatGPT-User", "Google-Extended"], allow: ["/", "/sitemap.xml"], disallow: ["/api/", "/admin"] },
+    rules: [
+      // Search and browsing. Named bots share the "*" group: one of their own would need the disallow lines repeated
+      { userAgent: ["*", "OAI-SearchBot", "ChatGPT-User"], allow: ["/", "/sitemap.xml"], disallow: ["/api/", "/admin"] },
+      // AI model training
+      { userAgent: ["GPTBot", "Google-Extended"], disallow: "/" },
+    ],
     sitemap: absoluteUrl("/sitemap.xml"),
     host: CANONICAL_ORIGIN,
   };
