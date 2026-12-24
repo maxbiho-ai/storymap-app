@@ -8,7 +8,7 @@ import { contentLabPayload, contentLabUrl, type ContentLabFolder } from "@/lib/c
 const btn = "shrink-0 whitespace-nowrap rounded-md px-2.5 py-1.5 text-xs font-bold tracking-wide transition max-md:min-h-9";
 
 /**
- * One-row Content Lab bar: PAST / EVERGREEN (owner only) + A Bank of Ideas (anyone: a typed idea note, routed to the Content Playbook).
+ * Internal tool, rendered for admins only. PAST / EVERGREEN (on their own photos) + A Bank of Ideas (a typed idea note).
  * Opens Content Lab with the photo in the query string and keeps a JSON copy on the clipboard as a fallback.
  */
 export default function ContentLabRow({ photo, imageUrl }: { photo: Photo; imageUrl: string }) {
@@ -28,16 +28,19 @@ export default function ContentLabRow({ photo, imageUrl }: { photo: Photo; image
     else done(false);
   };
 
-  const ownerOnly = "Only the photo's owner can send it to this folder";
   return (
     <div className="!mt-2 space-y-1.5">
       <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto rounded-xl bg-white/5 px-2 py-1.5">
-        <button type="button" disabled={!isOwner} onClick={() => send("past")} title={isOwner ? "Send to Content Lab Past folder" : ownerOnly} className={`${btn} bg-violet-400/90 text-neutral-950 hover:bg-violet-300 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-neutral-500`}>
-          PAST
-        </button>
-        <button type="button" disabled={!isOwner} onClick={() => send("evergreen")} title={isOwner ? "Send to Content Lab Evergreen folder" : ownerOnly} className={`${btn} bg-emerald-400/90 text-neutral-950 hover:bg-emerald-300 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-neutral-500`}>
-          EVERGREEN
-        </button>
+        {isOwner && (
+          <>
+            <button type="button" onClick={() => send("past")} title="Send to Content Lab Past folder" className={`${btn} bg-violet-400/90 text-neutral-950 hover:bg-violet-300`}>
+              PAST
+            </button>
+            <button type="button" onClick={() => send("evergreen")} title="Send to Content Lab Evergreen folder" className={`${btn} bg-emerald-400/90 text-neutral-950 hover:bg-emerald-300`}>
+              EVERGREEN
+            </button>
+          </>
+        )}
         <button type="button" onClick={() => setIdea((v) => (v === null ? "" : null))} aria-expanded={idea !== null} title="Send to Content Lab Content Playbook" className={`${btn} bg-amber-300 text-neutral-950 hover:bg-amber-200`}>
           A Bank of Ideas
         </button>

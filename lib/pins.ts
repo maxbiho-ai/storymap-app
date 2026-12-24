@@ -239,6 +239,16 @@ function bump(l: LightCounts, p: PinPhase | null) {
   else if (p === "day") l.day++;
 }
 
+/**
+ * THE country count: every pin in the set, flight shots included. Map pills, hover tooltips, the sidebar and the Book
+ * all count through this, so their numbers always agree.
+ */
+export function countByCountry(pins: Pin[]): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const p of pins) if (p.country) m.set(p.country, (m.get(p.country) ?? 0) + 1);
+  return m;
+}
+
 /** Destinations grouped by country, then by location name: the sidebar's default (no filter) view */
 export function summarizePlaces(pins: Pin[]): CountrySummary[] {
   const countries = new Map<string, CountrySummary>();

@@ -22,8 +22,10 @@ import { useFullPhotos } from "@/hooks/useFullPhotos";
 import { useMapStore, startViewPrefs } from "@/store/mapStore";
 import { isFlightPhoto, loadCountryIndex, resolveCountry } from "@/lib/countryGeo";
 import type { CountryPill } from "@/components/map/CountryLayer";
-import { boundsOf, groupPins, summarizePlaces, timelineCoords, toPin, type Pin } from "@/lib/pins";
+import { boundsOf, countByCountry, groupPins, summarizePlaces, timelineCoords, toPin, type Pin } from "@/lib/pins";
 import { MAP_ID } from "@/components/map/constants";
+import { DEFAULT_SPOT_ZOOM, parseSpotLink } from "@/lib/deepLink";
+import { findSpotPhoto } from "@/lib/spotPhoto";
 import ListsMenu from "@/components/social/ListsMenu";
 import GearFilters from "@/components/map/GearFilters";
 import NearbyWalkPanel from "@/components/map/NearbyWalkPanel";
@@ -47,6 +49,8 @@ import { useBookUrl } from "@/hooks/useBookUrl";
 import { isEmptySpec, type BookSpec } from "@/lib/book";
 import BookPicker from "@/components/book/BookPicker";
 import AppSwitcher from "@/components/AppSwitcher";
+import WelcomeGuide from "@/components/onboarding/WelcomeGuide";
+import { ROUTES_PUBLIC } from "@/lib/features";
 import ItineraryModuleRoot from "@/modules/itinerary-planner/components/ItineraryModuleRoot";
 import { useImportStore } from "@/modules/itinerary-planner/store";
 
@@ -189,11 +193,7 @@ function StoryMap() {
     return showMyPhotos ? pins.filter((p) => p.user_id === myUserId) : [];
   }, [planning, myUserId, showMyPhotos, pins]);
   const mapGroups = useMemo(() => (mapPins === pins ? groups : groupPins(mapPins, exactGps)), [mapPins, pins, groups, exactGps]);
-  const countryCounts = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const p of pinsBase) if (p.country) m.set(p.country, (m.get(p.country) ?? 0) + 1);
-    return m;
-  }, [pinsBase]);
+  const countryCounts = useMemo(() => countByCountry(pinsBase), [pinsBase]);
 
   // Countries that light up: in-flight shots (airplane / flight tags) only count when one is the country's only photo
   const visitedCountriesInfo = useMemo(() => {
@@ -209,7 +209,8 @@ function StoryMap() {
   const countryHasGround = visitedCountriesInfo.ground;
   const visitedCountries = visitedCountriesInfo.visited;
 
-  // One pill per visited country, on the photo nearest to the middle of that country's photos
+  // One pill per visited country, on the photo nearest to the middle of that country's (ground) photos.
+  // Flight shots only affect WHERE the pill sits; its number is the shared countryCounts
   const countryPills = useMemo<CountryPill[]>(() => {
     const acc = new Map<string, { n: number; lat: number; lng: number; pins: Pin[] }>();
     for (const p of pinsBase) {
@@ -231,9 +232,9 @@ function StoryMap() {
         const d = (p.latitude - mLat) ** 2 + (p.longitude - mLng) ** 2;
         if (d < bd) { bd = d; best = p; }
       }
-      return { name, count: a.n, latitude: best.latitude, longitude: best.longitude };
+      return { name, count: countryCounts.get(name) ?? a.n, latitude: best.latitude, longitude: best.longitude };
     });
-  }, [pinsBase]);
+  }, [pinsBase, countryCounts, visitedCountries, countryHasGround]);
 
   // Sidebar: destinations until something filters, then the photo grid (newest 500)
   const filtersActive = Boolean(
@@ -407,31 +408,74 @@ function StoryMap() {
     map.flyTo({ center: [lon, lat], zoom: 11, duration: 2500, essential: true });
   }, [map]);
 
-  // Ready Route deep link: /?route=<slug> → open that route on the map with its itinerary
+  // Spot link (from gallery.mscape.net): /?lat=&lng=&zoom=&photo= → fly to the exact point and open that photo's card
+  const spotLinkDone = useRef(false);
+  useEffect(() => {
+    if (!map || spotLinkDone.current) return;
+    const link = parseSpotLink(window.location.search);
+    if (!link) return;
+    spotLinkDone.current = true;
+    const center: [number, number] = [link.lng, link.lat];
+    map.flyTo({ center, zoom: link.zoom, duration: 2500, essential: true });
+    void findSpotPhoto(link).then((found) => {
+      if (!found) return;
+      // Split the spot into exact-GPS pins, and zoom past the clustering level, so this photo has its own pin
+      useMapStore.getState().setExactGps(true);
+      if (link.zoom < DEFAULT_SPOT_ZOOM) map.flyTo({ center, zoom: DEFAULT_SPOT_ZOOM, duration: 2000, essential: true });
+      select(found.id); // the card opens once its full row loads
+    });
+  }, [map, select]);
+
+  // ?view=routes / ?panel=routes → the Ready Routes panel, at once (it does not need the map)
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("view") !== "routes" && u.searchParams.get("panel") !== "routes") return;
+    useRoutesStore.getState().setGalleryOpen(true);
+    u.searchParams.delete("view");
+    u.searchParams.delete("panel");
+    window.history.replaceState(window.history.state, "", u.toString());
+  }, []);
+
+  // Ready Route deep link: /?route=<slug> → that route with its itinerary, or the Ready Routes panel
   const routeLinkDone = useRef(false);
   useEffect(() => {
-    if (!map || routeLinkDone.current) return;
-    const params = new URLSearchParams(window.location.search);
-    const slug = params.get("route");
-    if (!slug) {
-      // /?view=routes → the Ready Routes gallery (links from /landing)
-      if (params.get("view") === "routes") {
+    if (routeLinkDone.current) return;
+    const slug = new URLSearchParams(window.location.search).get("route");
+    if (!slug) return;
+    const gallery = () => useRoutesStore.getState().setGalleryOpen(true);
+    if (!ROUTES_PUBLIC) {
+      // Under construction: only an admin still opens the route itself, so wait until we know who this is
+      if (authLoading || accessLoading) return;
+      if (!access.isAdmin) {
         routeLinkDone.current = true;
-        useRoutesStore.getState().setGalleryOpen(true);
-        const u = new URL(window.location.href);
-        u.searchParams.delete("view");
-        window.history.replaceState(window.history.state, "", u.toString());
+        return gallery();
       }
-      return;
     }
+    if (!map) return;
     routeLinkDone.current = true;
     getReadyRoute(slug)
-      .then((r) => {
-        if (r) useRoutesStore.getState().openRoute(r);
-        else useRoutesStore.getState().setGalleryOpen(true);
-      })
-      .catch(() => useRoutesStore.getState().setGalleryOpen(true));
-  }, [map]);
+      .then((r) => (r ? useRoutesStore.getState().openRoute(r) : gallery()))
+      .catch(gallery);
+  }, [map, authLoading, accessLoading, access.isAdmin]);
+
+  // Links from the landing page and account page: /map?auth=signup (or 1) and /map?mine=1
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+  useEffect(() => {
+    if (authLoading) return;
+    const u = new URL(window.location.href);
+    const auth = u.searchParams.get("auth");
+    const mine = u.searchParams.get("mine");
+    if (!auth && !mine) return;
+    if (user) {
+      if (mine) setMyPhotosOnly(true);
+    } else {
+      if (auth === "signup") setAuthMode("signup");
+      setAuthOpen(true);
+    }
+    u.searchParams.delete("auth");
+    u.searchParams.delete("mine");
+    window.history.replaceState(window.history.state, "", u.toString());
+  }, [authLoading, user, setMyPhotosOnly]);
 
   // Admin controls in the Ready Routes gallery / panel / editor
   useEffect(() => {
@@ -820,7 +864,7 @@ function StoryMap() {
               aria-expanded={mobilePanel === "menu"}
               className="pointer-events-auto flex h-[46px] w-11 shrink-0 items-center justify-center rounded-2xl bg-neutral-950/85 text-lg text-white shadow-lg backdrop-blur"
             >
-              {user ? <span className="font-bold uppercase text-amber-300">{((user.user_metadata?.full_name as string | undefined) || user.email || "?").charAt(0)}</span> : "☰"}
+              {user ? <span className="flex flex-col items-center leading-none"><span className="text-sm font-bold uppercase text-amber-300">{((user.user_metadata?.full_name as string | undefined) || user.email || "?").charAt(0)}</span><span aria-hidden className="text-[11px]">☰</span></span> : "☰"}
             </button>
           </div>
           <div className="pointer-events-auto">{filterPills}</div>
@@ -875,7 +919,7 @@ function StoryMap() {
                 ) : (
                   <div className="space-y-2">
                     <button type="button" onClick={() => { setMobilePanel(null); toggleUpload(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-amber-300 px-4 text-sm font-semibold text-neutral-900">
-                      <span className="text-lg leading-none">+</span> Upload photos
+                      <span className="text-lg leading-none">+</span> {user && !accessLoading && !canUploadNow ? "Request upload access" : "Upload photos"}
                     </button>
                     <button type="button" onClick={() => { setMobilePanel(null); toggleTrip(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>🧭</span> Plan a Photo Trip
@@ -973,11 +1017,20 @@ function StoryMap() {
           }}
         />
       )}
+      {user && !accessLoading && !uploadOpen && !gateOpen && !tripOpen && !pickMode && !gpsEdit && !selectedId && (
+        <WelcomeGuide
+          user={user}
+          canUpload={canUploadNow}
+          onExplore={() => useMapStore.getState().setDestinationsOpen(true)}
+          onPlan={toggleTrip}
+          onUpload={toggleUpload}
+        />
+      )}
       {access.isAdmin && <RouteEditor />}
       {adminOpen && access.isAdmin && <AdminPanel onClose={() => setAdminOpen(false)} />}
       {bookOpen && <StoryBook />}
       {bookPickerOpen && <BookPicker filteredSpec={filteredSpec} filteredCount={filteredSpec ? pins.length : 0} />}
-      <AuthModal open={authOpen || recovery} recovery={recovery} onClose={() => { setAuthOpen(false); endRecovery(); }} />
+      <AuthModal open={authOpen || recovery} initialMode={authMode} recovery={recovery} onClose={() => { setAuthOpen(false); endRecovery(); }} />
     </main>
   );
 }

@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 
 /** The MaxBi sites behind the 9-dot button */
-const APPS: { name: string; href: string; icon: string; current?: boolean }[] = [
+const APPS: { name: string; href: string | null; icon: string; current?: boolean }[] = [
   { name: "STORYZOO", href: "https://zoo.mscape.net", icon: "storyzoo" },
   { name: "STORYMAP", href: "https://map.mscape.net", icon: "storymap", current: true },
-  { name: "GALLERY", href: "https://gallery.mscape.net", icon: "gallery" },
+  { name: "MB GALLERY", href: "https://gallery.mscape.net", icon: "gallery" },
+  // No address yet (still "under construction" on mscape.net): shown, not clickable
+  { name: "MAXWAY", href: null, icon: "maxway" },
   { name: "MAXBI TO SEE", href: "https://mscape.net", icon: "maxbi-to-see" },
-  { name: "CONTENT LAB", href: "https://lab.mscape.net", icon: "content-lab" },
 ];
 
 /** Google-style app switcher: a 9-dot button with a glass popover. Sits under the STORYMAP logo, opening to the right */
@@ -56,7 +57,15 @@ export default function AppSwitcher({ className = "" }: { className?: string }) 
           aria-label="MaxBi apps"
           className="absolute left-0 top-full z-50 mt-2 flex w-[19rem] max-w-[calc(100vw-1rem)] flex-wrap justify-center rounded-2xl border border-white/12 bg-zinc-950/90 p-2.5 shadow-2xl backdrop-blur-xl"
         >
-          {APPS.map((a) => (
+          {APPS.map((a) =>
+            a.href === null ? (
+              <span key={a.name} title="Coming soon" className="flex w-1/3 cursor-default flex-col items-center gap-1.5 rounded-xl py-2.5 opacity-50">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/ecosystem-icons/${a.icon}.png`} alt="" width={36} height={36} className="h-9 w-9 rounded-full" />
+                <span className="whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.02em] text-zinc-400">{a.name}</span>
+                <span className="-mt-1 text-[9px] uppercase text-zinc-500">Soon</span>
+              </span>
+            ) : (
             <a
               key={a.name}
               href={a.href}
@@ -69,7 +78,8 @@ export default function AppSwitcher({ className = "" }: { className?: string }) 
               <img src={`/ecosystem-icons/${a.icon}.png`} alt="" width={36} height={36} className={`h-9 w-9 rounded-full ${a.current ? "ring-2 ring-amber-300/80 shadow-[0_0_14px_rgba(252,211,77,0.55)]" : ""}`} />
               <span className={`whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.02em] ${a.current ? "text-white" : "text-zinc-400 group-hover:text-zinc-100"}`}>{a.name}</span>
             </a>
-          ))}
+            ),
+          )}
         </nav>
       )}
     </div>

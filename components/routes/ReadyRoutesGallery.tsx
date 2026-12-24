@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRoutesStore } from "@/store/routesStore";
+import { ROUTES_PUBLIC } from "@/lib/features";
 import { deleteReadyRoute, listAllReadyRoutes, listReadyRoutes } from "@/lib/readyRoutesApi";
 import { useMapStore } from "@/store/mapStore";
 import { LIGHT_ICON, LIGHT_PHASES, allStops, fmtKm, routeDistanceKm, type CuratedRoute } from "@/lib/readyRoutes";
@@ -42,7 +43,8 @@ export default function ReadyRoutesGallery() {
     if (!open) return;
     let alive = true;
     setError(null);
-    (isAdmin ? listAllReadyRoutes() : listReadyRoutes())
+    setRoutes(null);
+    (isAdmin ? listAllReadyRoutes() : ROUTES_PUBLIC ? listReadyRoutes() : Promise.resolve([]))
       .then((r) => alive && setRoutes(r))
       .catch((e) => alive && setError(e instanceof Error ? e.message : "Could not load routes"));
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -57,13 +59,17 @@ export default function ReadyRoutesGallery() {
   const shown = (routes ?? []).filter((r) => !country || r.country === country);
 
   if (!open || pickMode) return null;
+  const building = !ROUTES_PUBLIC && !isAdmin;
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="ready-routes-title" className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 backdrop-blur-sm md:items-center md:p-6" onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}>
       <div className="flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-3xl border border-white/10 bg-neutral-950 text-neutral-100 shadow-2xl md:rounded-3xl">
         <div className="flex items-start gap-3 border-b border-white/10 px-5 py-4">
           <div>
             <h2 id="ready-routes-title" className="text-lg font-semibold">🗺️ Ready Routes</h2>
-            <p className="text-xs text-neutral-400">Curated multi-day photography itineraries, built from real geotagged shots. Open one to see it on the map.</p>
+            <p className="text-xs text-neutral-400">
+              {building ? "Under construction" : "Curated multi-day photography itineraries, built from real geotagged shots. Open one to see it on the map."}
+              {!ROUTES_PUBLIC && isAdmin ? " · Admin preview: visitors see “Under Construction”." : ""}
+            </p>
           </div>
           {isAdmin && (
             <button type="button" onClick={() => openEditor(null)} className="ml-auto shrink-0 rounded-lg bg-sky-300 px-3 py-1.5 text-xs font-semibold text-neutral-900 hover:bg-sky-200" title="Admin: create a route or upload a .gpx / .kml / .json file">
@@ -84,7 +90,14 @@ export default function ReadyRoutesGallery() {
         )}
 
         <div className="min-h-0 flex-1 overflow-y-auto p-5">
-          {error ? (
+          {building ? (
+            <div className="mx-auto max-w-md py-12 text-center">
+              <p className="text-4xl" aria-hidden>🚧</p>
+              <h3 className="mt-3 text-lg font-semibold">Under Construction</h3>
+              <p className="mt-2 text-sm text-neutral-400">We&apos;re finalizing field-verified, curated photography routes: every stop checked for light, access and parking. They&apos;ll appear here when ready.</p>
+              <button type="button" onClick={() => setOpen(false)} className="mt-5 min-h-11 rounded-xl bg-amber-300 px-4 text-sm font-semibold text-neutral-900 hover:bg-amber-200">Back to the map</button>
+            </div>
+          ) : error ? (
             <p className="rounded-xl bg-red-950/60 px-4 py-3 text-sm text-red-200">{error}</p>
           ) : !routes ? (
             <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

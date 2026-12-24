@@ -9,6 +9,7 @@ import CommentsSection from "@/components/social/CommentsSection";
 import DeleteDialog from "@/components/social/DeleteDialog";
 import FieldNotes from "./FieldNotes";
 import { streetViewUrl } from "@/lib/walk";
+import { useGpsPrivacy } from "@/hooks/useGpsPrivacy";
 
 export interface Slide {
   src: string;
@@ -54,6 +55,7 @@ export default function Lightbox({ slides, startIndex, onClose }: Props) {
   const photo = slide?.photo;
   const isOwner = Boolean(photo && me && me === photo.user_id);
   const startWalk = useMapStore((s) => s.startWalk);
+  const gpsLevel = useGpsPrivacy(photo?.user_id);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -141,14 +143,16 @@ export default function Lightbox({ slides, startIndex, onClose }: Props) {
             onDelete={isOwner ? () => setDeleting(true) : undefined}
           />
           <div className="mt-1.5 flex flex-wrap gap-1">
-            <a
-              href={streetViewUrl(photo.latitude, photo.longitude)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-sm text-white backdrop-blur transition hover:bg-black/80"
-            >
-              🧍 Street View
-            </a>
+            {(gpsLevel === "exact" || isOwner) && (
+              <a
+                href={streetViewUrl(photo.latitude, photo.longitude)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-9 items-center gap-1.5 rounded-full bg-black/55 px-3 text-sm text-white backdrop-blur transition hover:bg-black/80"
+              >
+                🧍 Street View
+              </a>
+            )}
             <button
               type="button"
               onClick={() => {

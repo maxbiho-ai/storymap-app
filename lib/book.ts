@@ -1,4 +1,4 @@
-import { loadPins, type Pin } from "@/lib/pins";
+import { countByCountry, loadPins, type Pin } from "@/lib/pins";
 import { matchesGear, LIGHT_LABEL, type GearFilters, type LightKey } from "@/lib/gear";
 import { isFlightPhoto, resolveCountry } from "@/lib/countryGeo";
 import type { GeoArea } from "@/types/photo";
@@ -152,8 +152,10 @@ function top<T>(items: T[], key: (t: T) => string | null | undefined, n: number)
 /** Ready-made books from the data itself: top places, countries, themes and "theme · country" pairs */
 export function bookSuggestions(all: Pin[], max = 12): BookSuggestion[] {
   if (!all.length) return [];
+  // Flight shots don't nominate suggestions, but every count matches what the opened book (and the map) holds
   const ground = all.filter((p) => !isFlightPhoto(p.tags));
-  const countries = top(ground, (p) => p.country, 4);
+  const perCountry = countByCountry(all);
+  const countries = top(ground, (p) => p.country, 4).map(([c, n]): [string, number] => [c, perCountry.get(c) ?? n]);
   // Places: the city part of "Gwangan Bridge, Busan, South Korea" is the second-to-last segment
   const places = top(ground, (p) => {
     const segs = (p.location_name ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -173,11 +175,12 @@ export function bookSuggestions(all: Pin[], max = 12): BookSuggestion[] {
   const combos: BookSuggestion[] = [];
   for (const [tag] of themes.slice(0, 4)) {
     const [best] = top(ground.filter((p) => p.tags.includes(tag)), (p) => p.country, 1);
-    if (best && best[1] >= 3) combos.push({ label: `${plural(titleCase(tag.replace(/_/g, " ")))} · ${best[0]}`, spec: { q: "", tags: [tag], country: best[0] }, count: best[1], kind: "combo" });
+    const inBook = best ? all.filter((p) => p.country === best[0] && p.tags.includes(tag)).length : 0;
+    if (best && best[1] >= 3) combos.push({ label: `${plural(titleCase(tag.replace(/_/g, " ")))} · ${best[0]}`, spec: { q: "", tags: [tag], country: best[0] }, count: inBook, kind: "combo" });
   }
   for (let i = 0; i < 6; i++) {
-    if (places[i]) push({ label: places[i][0], spec: { q: places[i][0] }, count: places[i][1], kind: "place" });
-    if (themes[i]) push({ label: plural(titleCase(themes[i][0].replace(/_/g, " "))), spec: { q: "", tags: [themes[i][0]] }, count: themes[i][1], kind: "theme" });
+    if (places[i]) push({ label: places[i][0], spec: { q: places[i][0] }, count: previewCount(all, places[i][0]), kind: "place" });
+    if (themes[i]) push({ label: plural(titleCase(themes[i][0].replace(/_/g, " "))), spec: { q: "", tags: [themes[i][0]] }, count: all.filter((p) => p.tags.includes(themes[i][0])).length, kind: "theme" });
     if (countries[i]) push({ label: countries[i][0], spec: { q: "", country: countries[i][0] }, count: countries[i][1], kind: "country" });
     if (combos[i]) push(combos[i]);
   }

@@ -8,6 +8,7 @@ import { useFullPhotos } from "@/hooks/useFullPhotos";
 import type { Pin } from "@/lib/pins";
 import { imageOf, isHidden, PhotoPane, StoryInfo } from "./BookPages";
 import BookMap from "./BookMap";
+import { useGpsPrivacy } from "@/hooks/useGpsPrivacy";
 
 const TURN_MS = 650;
 
@@ -172,6 +173,7 @@ export default function StoryBook() {
   // The page the info column and the map follow (switches as the turn starts)
   const shown = turn ? turn.to : current;
   const shownPin = pages[shown];
+  const hideCoords = useGpsPrivacy(shownPin?.user_id) === "hidden" && shownPin?.user_id !== viewerId;
   const shownFull = shownPin ? fullOf(shownPin.id) : undefined;
   const mapVisible = shownPin && !isHidden(shownFull, viewerId);
 
@@ -180,7 +182,7 @@ export default function StoryBook() {
       <StoryInfo pin={shownPin} full={shownFull} n={shown + 1} total={total} viewerId={viewerId} />
     </div>
   ) : null;
-  const map = mapVisible ? <BookMap latitude={shownPin.latitude} longitude={shownPin.longitude} label={shownPin.location_name ?? "capture point"} /> : null;
+  const map = mapVisible ? <BookMap latitude={shownPin.latitude} longitude={shownPin.longitude} label={shownPin.location_name ?? "capture point"} hideCoords={hideCoords} /> : null;
 
   const counter = (
     <span className="min-w-14 text-center text-xs font-semibold tabular-nums text-neutral-200" aria-live="polite">

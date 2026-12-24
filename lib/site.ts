@@ -6,6 +6,7 @@ export const CANONICAL_ORIGIN = "https://map.mscape.net";
 export const SITE_NAME = "StoryMap";
 export const CREDIT_TEXT = "MaxBi Photography";
 export const CREATOR_NAME = "Max Bihovskiy";
+export const CONTACT_EMAIL = "maxbiho@gmail.com";
 export const OG_IMAGE = { url: "/icons/icon-512.png", width: 512, height: 512, alt: SITE_NAME };
 
 export const absoluteUrl = (path: string) => `${CANONICAL_ORIGIN}${path}`;

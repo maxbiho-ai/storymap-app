@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import AppSwitcher from "@/components/AppSwitcher";
 import JsonLd from "@/components/seo/JsonLd";
 import { cameraLine, captureInfo, clip, exposureLine, photoAlt, photoCountry, photoHeading, photoStory } from "@/lib/photoText";
-import { getPhotosAt, getPublicPhoto } from "@/lib/server/publicContent";
+import MapCta from "@/components/site/MapCta";
+import SiteFooter from "@/components/site/SiteFooter";
+import { getGpsPrivacy, getPhotosAt, getPublicPhoto } from "@/lib/server/publicContent";
 import { absoluteUrl, CANONICAL_ORIGIN, CREATOR_NAME, CREDIT_TEXT, photoPath, SITE_NAME } from "@/lib/site";
 import type { Photo } from "@/types/photo";
 
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = pageTitle(p);
   const info = captureInfo(p);
   const facts = [p.location_name, info?.phase, cameraLine(p)].filter(Boolean).join(" · ");
-  const description = clip((p.story || p.description) ? photoStory(p) : `${photoHeading(p)}: ${facts}. EXIF, exact GPS and light phase on ${SITE_NAME}.`);
+  const description = clip((p.story || p.description) ? photoStory(p) : `${photoHeading(p)}: ${facts}. EXIF, location and light phase on ${SITE_NAME}.`);
   const url = absoluteUrl(photoPath(p.id));
   return {
     title,
@@ -56,6 +58,7 @@ export default async function PhotoPage({ params }: Props) {
   const images = p.image_urls?.length ? p.image_urls : [p.photo_url];
   const nearby = p.location_name ? await getPhotosAt(p.location_name, p.id) : [];
   const url = absoluteUrl(photoPath(p.id));
+  const gps = await getGpsPrivacy(p.user_id);
   // Other members' uploads keep their own credit
   const own = !p.photographer_name || /max\s*bi/i.test(p.photographer_name);
   const creator = own ? CREATOR_NAME : p.photographer_name!;
@@ -63,7 +66,7 @@ export default async function PhotoPage({ params }: Props) {
   const specs: [string, string | null | undefined][] = [
     ["Location", p.location_name],
     ["Country", country],
-    ["GPS", `${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`],
+    ["GPS", gps === "hidden" ? null : `${gps === "approx" ? "≈ " : ""}${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`],
     ["Captured", info?.when],
     ["Light phase", info?.phase],
     ["Sun position", info?.sun],
@@ -93,7 +96,7 @@ export default async function PhotoPage({ params }: Props) {
       "@type": "Place",
       name: p.location_name ?? heading,
       ...(country ? { address: { "@type": "PostalAddress", addressCountry: country } } : {}),
-      geo: { "@type": "GeoCoordinates", latitude: p.latitude, longitude: p.longitude },
+      ...(gps === "hidden" ? {} : { geo: { "@type": "GeoCoordinates", latitude: p.latitude, longitude: p.longitude } }),
     },
   };
 
@@ -157,7 +160,9 @@ export default async function PhotoPage({ params }: Props) {
             </ul>
           </section>
         )}
+        <MapCta />
       </article>
+      <SiteFooter className="mt-10" />
     </main>
   );
 }

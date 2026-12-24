@@ -92,7 +92,7 @@ function startDiscoverPrefs(): void {
     /* storage blocked: default to open */
   }
   // A deep link (?route=, ?view=routes) has its own panel: don't cover it on arrival
-  const deepLink = new URLSearchParams(window.location.search).has("route") || new URLSearchParams(window.location.search).has("view");
+  const deepLink = ["route", "view", "panel"].some((k) => new URLSearchParams(window.location.search).has(k));
   if (saved !== "false" && !deepLink && useMapStore.getState().discover === null) useMapStore.getState().setDiscover("new");
   useMapStore.subscribe((s, prev) => {
     if (s.discover === prev.discover) return;

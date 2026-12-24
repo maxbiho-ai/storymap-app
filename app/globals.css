@@ -58,3 +58,8 @@
   border-top-color: transparent;
   border-bottom-color: #0f172a;
 }
+
+/* "/" while the map is on its way (signed in / deep link): no flash of the landing page */
+html[data-home="map"] #home-landing {
+  display: none;
+}

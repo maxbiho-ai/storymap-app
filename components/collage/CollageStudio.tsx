@@ -6,6 +6,7 @@ import type { Pin } from "@/lib/pins";
 import { getSupabase } from "@/lib/supabase/client";
 import { putToR2, signCollageUpload } from "@/lib/r2Upload";
 import { useMapStore } from "@/store/mapStore";
+import { useRoutesStore } from "@/store/routesStore";
 import { collageContentLabUrl, type ContentLabFolder } from "@/lib/contentLab";
 import {
   BACKGROUNDS,
@@ -58,6 +59,8 @@ export default function CollageStudio({ pins, defaultTitle, onClose }: { pins: P
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [idea, setIdea] = useState<string | null>(null);
+  // Content Lab is an internal tool: admins only
+  const isAdmin = useRoutesStore((s) => s.isAdmin);
   const [poolAll, setPoolAll] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -225,7 +228,6 @@ export default function CollageStudio({ pins, defaultTitle, onClose }: { pins: P
   };
 
   const pool = poolAll ? pins : pins.slice(0, 60);
-  const ownerOnly = "Only the owner of every photo in the collage can send it to this folder";
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label="Collage Studio" className="fixed inset-0 z-[70] flex items-stretch justify-center bg-black/70 p-0 backdrop-blur-sm md:p-6" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -308,9 +310,11 @@ export default function CollageStudio({ pins, defaultTitle, onClose }: { pins: P
               <button type="button" onClick={downloadPng} disabled={!items.length || busy !== null} className="w-full rounded-xl bg-amber-300 py-2.5 text-sm font-semibold text-neutral-900 hover:bg-amber-200 disabled:opacity-50">
                 {busy === "png" ? "Rendering…" : "⬇ Download PNG"}
               </button>
+              {isAdmin && (
+                <>
               <div className="flex flex-nowrap gap-1.5">
-                <button type="button" disabled={!isOwner || busy !== null || !items.length} onClick={() => void sendToContentLab("past")} title={isOwner ? "Send to Content Lab Past folder" : ownerOnly} className="shrink-0 rounded-md bg-violet-400/90 px-2.5 py-1.5 text-xs font-bold text-neutral-950 hover:bg-violet-300 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-neutral-500">PAST</button>
-                <button type="button" disabled={!isOwner || busy !== null || !items.length} onClick={() => void sendToContentLab("evergreen")} title={isOwner ? "Send to Content Lab Evergreen folder" : ownerOnly} className="shrink-0 rounded-md bg-emerald-400/90 px-2.5 py-1.5 text-xs font-bold text-neutral-950 hover:bg-emerald-300 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-neutral-500">EVERGREEN</button>
+                {isOwner && <button type="button" disabled={busy !== null || !items.length} onClick={() => void sendToContentLab("past")} title="Send to Content Lab Past folder" className="shrink-0 rounded-md bg-violet-400/90 px-2.5 py-1.5 text-xs font-bold text-neutral-950 hover:bg-violet-300 disabled:opacity-50">PAST</button>}
+                {isOwner && <button type="button" disabled={busy !== null || !items.length} onClick={() => void sendToContentLab("evergreen")} title="Send to Content Lab Evergreen folder" className="shrink-0 rounded-md bg-emerald-400/90 px-2.5 py-1.5 text-xs font-bold text-neutral-950 hover:bg-emerald-300 disabled:opacity-50">EVERGREEN</button>}
                 <button type="button" disabled={busy !== null || !items.length} onClick={() => setIdea((v) => (v === null ? "" : null))} title="Send to Content Lab Content Playbook" className="shrink-0 whitespace-nowrap rounded-md bg-amber-300 px-2.5 py-1.5 text-xs font-bold text-neutral-950 hover:bg-amber-200 disabled:opacity-50">A Bank of Ideas</button>
               </div>
               {idea !== null && (
@@ -321,6 +325,8 @@ export default function CollageStudio({ pins, defaultTitle, onClose }: { pins: P
                     <button type="button" disabled={!idea.trim()} onClick={() => { void sendToContentLab("playbook", idea); setIdea(null); }} className="rounded-lg bg-amber-300 px-3 py-1 text-xs font-semibold text-neutral-900 disabled:opacity-40">Send idea</button>
                   </div>
                 </div>
+              )}
+                </>
               )}
               {msg && <p role="status" className={`rounded-lg px-3 py-1.5 text-[11px] ${msg.ok ? "bg-emerald-950/70 text-emerald-200" : "bg-red-950/70 text-red-200"}`}>{msg.text}</p>}
             </section>

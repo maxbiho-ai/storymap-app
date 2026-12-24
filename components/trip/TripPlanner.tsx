@@ -12,6 +12,7 @@ import { generateTripRoute, suggestPhotoSpots, type ScoutSpotDto } from "@/lib/a
 import { exportTripXlsx } from "@/lib/tripExcel";
 import { useMapStore } from "@/store/mapStore";
 import StopCard from "./StopCard";
+import AiBadge from "@/components/AiBadge";
 import { useFloatingPanel } from "@/components/panels/useFloatingPanel";
 import MyPhotosToggle from "@/modules/itinerary-planner/components/MyPhotosToggle";
 import PlannerImportActions from "@/modules/itinerary-planner/components/PlannerImportActions";
@@ -340,7 +341,10 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
 
         {/* AI Trip Assistant */}
         <div className="rounded-2xl border border-amber-300/25 bg-amber-300/[0.06] p-3">
-          <label className="text-xs font-semibold text-amber-100" htmlFor="trip-ai-prompt">✨ AI Trip Assistant</label>
+          <div className="flex flex-wrap items-center justify-between gap-1">
+            <label className="text-xs font-semibold text-amber-100" htmlFor="trip-ai-prompt">✨ AI Trip Assistant</label>
+            <AiBadge />
+          </div>
           <textarea
             id="trip-ai-prompt"
             value={prompt}
@@ -390,7 +394,7 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
         {/* Save / load / export */}
         <div className="flex flex-wrap gap-1.5">
           <button type="button" className={smallBtn} onClick={doSave} disabled={busy === "save"}>{busy === "save" ? "Saving…" : trip.id ? "💾 Save changes" : "💾 Save trip"}</button>
-          <button type="button" className={smallBtn} onClick={showSaved} disabled={busy === "list"}>📂 My trips</button>
+          <button type="button" className={smallBtn} onClick={showSaved} disabled={busy === "list"} title={user ? "Your saved trips" : "Sign in to save trips"}>{busy === "list" ? "📂 Loading…" : "📂 My trips"}</button>
           <button type="button" className={smallBtn} onClick={copy}>📋 Copy schedule</button>
           <button type="button" className={smallBtn} onClick={download}>⬇ Download</button>
           <button type="button" className={`${smallBtn} !bg-emerald-400/20 !text-emerald-100 hover:!bg-emerald-400/30`} onClick={exportXlsx} disabled={!allStops.length || xlsxBusy}>{xlsxBusy ? "Building…" : "📊 Export Excel (.xlsx)"}</button>
@@ -402,12 +406,13 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
               className={`${smallBtn} !bg-sky-400/20 !text-sky-100 hover:!bg-sky-400/30`}
               disabled={!allStops.length}
               onClick={() => setPub((v) => (v ? null : { title: trip.name, slug: slugify(trip.name), slugEdited: false, description: "", tips: "", country: "" }))}
-              title="Owner only: save this plan to the public Ready Routes library"
+              title="Save this plan to the Ready Routes library"
             >
               🗺️ Publish to Ready Routes
             </button>
           )}
         </div>
+        {!user && <p className="-mt-1 text-[11px] text-neutral-500">Sign in to save trips and reopen them under My trips.</p>}
         {isAdmin && pub && (
           <div className="space-y-2 rounded-2xl border border-sky-300/25 bg-sky-300/[0.06] p-3">
             <p className="text-xs font-semibold text-sky-100">Publish to Ready Routes</p>
@@ -433,7 +438,7 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
         {saved && (
           <div className="rounded-xl bg-white/5 p-2">
             {saved.length === 0 ? (
-              <p className="px-2 py-1 text-xs text-neutral-400">No saved trips yet.</p>
+              <p className="px-2 py-1 text-xs text-neutral-400">No saved trips yet. Add stops, then press 💾 Save trip and it will appear here.</p>
             ) : (
               <ul className="space-y-0.5">
                 {saved.map((t) => (
@@ -543,6 +548,7 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
                   >
                     {aiState?.loading ? "Scouting locations…" : "✨ Suggest Photo Spots with AI"}
                   </button>
+                  <p className="mt-1 text-center"><AiBadge /></p>
                   {aiState?.error && <p className="mt-1.5 rounded-lg bg-red-950/60 px-3 py-1.5 text-[11px] text-red-200">{aiState.error}</p>}
                   {aiState?.spots && aiState.spots.length > 0 && (
                     <div className="mt-2 space-y-2">

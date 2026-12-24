@@ -19,6 +19,7 @@ import GpsInlineEditor from "./GpsInlineEditor";
 import ReportButton from "./ReportButton";
 import { streetViewUrl } from "@/lib/walk";
 import ContentLabRow from "./ContentLabRow";
+import { useGpsPrivacy } from "@/hooks/useGpsPrivacy";
 import { useRoutesStore } from "@/store/routesStore";
 import { useSourceFolder } from "@/hooks/useSourceFolder";
 import { cameraLine, exposureLine, photoAlt } from "@/lib/photoText";
@@ -117,6 +118,10 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
   const body = photo.description ?? photo.story;
   const hasTip = Boolean(tipTitle || body);
   const coords = formatLatLng(photo.latitude, photo.longitude);
+  // The uploader's GPS privacy (the database already holds the rounded point); they and admins keep every control
+  const gpsLevel = useGpsPrivacy(photo.user_id);
+  const gpsHidden = gpsLevel === "hidden" && !isOwner && !isAdmin;
+  const gpsVague = gpsLevel !== "exact" && !isOwner && !isAdmin;
 
   // Every image of every photo on this pin, as one sequence
   const slides = useMemo(
@@ -352,6 +357,9 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
         )}
 
         {/* GPS: the photo's coordinates (EXIF GPS when present, else the assigned pin position) */}
+        {gpsHidden ? (
+          <p className="flex items-center gap-1 text-xs text-neutral-500">{Icon.gps} Exact location hidden by the photographer</p>
+        ) : (
         <div className="flex items-center gap-1 text-xs text-neutral-400">
           <span className="text-neutral-500">{Icon.gps}</span>
           <span className="font-mono tabular-nums text-neutral-300">{coords}</span>
@@ -359,14 +367,16 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
             className="rounded bg-white/5 px-1 text-[9px] uppercase tracking-wide text-neutral-500"
             title={photo.is_manual_location ? "Position set by hand (the photo had no GPS, or it was edited)" : "From the photo's EXIF GPS"}
           >
-            {photo.is_manual_location ? "Pin" : "EXIF"}
+            {gpsVague ? "≈ Area" : photo.is_manual_location ? "Pin" : "EXIF"}
           </span>
           <IconButton label={copied === "gps" ? "Copied" : "Copy coordinates"} onClick={() => copy("gps", coords)} active={copied === "gps"}>
             {copied === "gps" ? Icon.check : Icon.copy}
           </IconButton>
-          <IconButton label="Open in Street View" onClick={() => window.open(streetViewUrl(photo.latitude, photo.longitude), "_blank", "noopener,noreferrer")}>
-            {Icon.street}
-          </IconButton>
+          {!gpsVague && (
+            <IconButton label="Open in Street View" onClick={() => window.open(streetViewUrl(photo.latitude, photo.longitude), "_blank", "noopener,noreferrer")}>
+              {Icon.street}
+            </IconButton>
+          )}
           {isOwner && (
             <IconButton label={editGps ? "Close GPS editor" : "Edit GPS"} onClick={() => setEditGps((o) => !o)} active={editGps}>
               {Icon.pencil}
@@ -374,6 +384,13 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
           )}
           {copied === "gps" && <span className="text-[10px] text-emerald-300">Copied</span>}
         </div>
+        )}
+        {isOwner && !photo.is_private && (
+          <p className="!mt-0.5 text-[10px] text-neutral-500">
+            {gpsLevel === "exact" ? "Everyone can see this exact point." : gpsLevel === "approx" ? "Rounded to about 1 km for others." : "Hidden from others; the pin shows the area only."}{" "}
+            <a href="/account#privacy" className="underline underline-offset-2 hover:text-neutral-300">GPS privacy</a>
+          </p>
+        )}
         {isOwner && editGps && <GpsInlineEditor photo={photo} stack={stack} onDone={() => setEditGps(false)} />}
 
         {(stack.length > 1 || exactGps) && (
@@ -434,7 +451,7 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
           🥾 {walking ? "End Nearby Photo Walk" : "Nearby Photo Walk - what else within 2 km?"}
         </button>
 
-        <ContentLabRow photo={photo} imageUrl={images[Math.min(idx, images.length - 1)] ?? photo.photo_url} />
+        {isAdmin && <ContentLabRow photo={photo} imageUrl={images[Math.min(idx, images.length - 1)] ?? photo.photo_url} />}
 
         {!isOwner && <ReportButton photoId={photo.id} />}
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { ROUTES_PUBLIC } from "@/lib/features";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,6 +27,8 @@ export async function GET(req: Request) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anon) return NextResponse.json({ error: "Not configured" }, { status: 500, headers: CORS });
+  // Under construction: nothing is offered publicly (see lib/features)
+  if (!ROUTES_PUBLIC) return NextResponse.json([], { headers: CORS });
   const country = new URL(req.url).searchParams.get("country")?.trim();
 
   const sb = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } });

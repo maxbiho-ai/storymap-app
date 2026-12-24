@@ -26,7 +26,7 @@ function useGoogle() {
   const [error, setError] = useState<string | null>(null);
   const go = async () => {
     if (user) {
-      window.location.href = "/";
+      window.location.href = "/map";
       return;
     }
     setBusy(true);
@@ -86,8 +86,9 @@ const TIERS: Tier[] = [
     monthly: 0,
     annual: 0,
     features: [
-      "Browse Ready Routes with starter tips",
-      "Up to 100 geotagged photos (EXIF / GPS, no AI)",
+      "Browse the whole map, search and StoryBook",
+      "Trip Planner with sunrise / sunset times",
+      "Photo uploads for approved beta creators (quota set on approval)",
       "2 km Nearby Photo Walk",
       "Google Maps export",
     ],
@@ -103,7 +104,7 @@ const TIERS: Tier[] = [
       "Up to 5,000 photos in 4K",
       "300 AI photo analyses / month",
       "AI natural-language search",
-      "All pro photo, parking & drone tips",
+      "Field-verified Ready Routes (coming soon)",
       "GPX & Excel route exports",
       "Watermark-free 4K Collage Studio",
     ],
@@ -118,7 +119,6 @@ const TIERS: Tier[] = [
       "Unlimited photos",
       "1,500 AI analyses / month",
       "Publish custom branded Ready Routes (?route=<slug>)",
-      "Full Content Lab integration",
       "Everything in Pro Photographer",
     ],
   },
@@ -198,7 +198,7 @@ export function Pricing() {
           );
         })}
       </div>
-      <p className="mt-6 text-center text-xs text-neutral-500">Prices in USD. During the beta every plan is free for invited testers: no card, no paywall.</p>
+      <p className="mt-6 text-center text-xs text-neutral-500">Planned prices in USD. During the beta nothing is charged. Uploading needs approval: sign in, then press Upload to request access.</p>
 
       {betaTier && <BetaModal tier={betaTier} billing={billing} onClose={() => setBetaTier(null)} />}
     </>
@@ -222,11 +222,11 @@ function BetaModal({ tier, billing, onClose }: { tier: Tier; billing: Billing; o
         </div>
         <h2 id="beta-title" className="mt-4 text-xl font-semibold text-white">Join Early Access / Beta</h2>
         <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
-          <span aria-hidden>✓</span> Free during Beta — Sign in with Google to unlock
+          <span aria-hidden>✓</span> Free during Beta: no card
         </p>
         <p className="mt-4 text-sm leading-relaxed text-neutral-300">
           <strong className="text-white">{tier.name}</strong> will be ${billing === "monthly" ? `${tier.monthly} / month` : `${tier.annual} / year`} after launch. While StoryMap is in beta
-          there&apos;s no payment and no card: sign in and start using it. Invited testers get their creator access straight away.
+          there&apos;s no payment and no card. Sign in to use the map and planner right away; to upload photos, press Upload and request access (reviewed by hand, usually within a few days). Invite codes unlock instantly.
         </p>
         <ul className="mt-4 space-y-1.5 text-sm text-neutral-300">
           {tier.features.slice(0, 4).map((f) => (
@@ -243,7 +243,7 @@ function BetaModal({ tier, billing, onClose }: { tier: Tier; billing: Billing; o
         </button>
         {error && <p role="alert" className="mt-2 text-sm text-red-300">{error}</p>}
         <p className="mt-4 text-center text-[11px] text-neutral-500">
-          By continuing you agree to our <a href="/privacy" className="underline-offset-2 hover:text-neutral-300 hover:underline">Privacy Policy</a>. We only receive your email and basic profile.
+          By continuing you agree to our <a href="/terms" className="underline-offset-2 hover:text-neutral-300 hover:underline">Terms</a> and <a href="/privacy" className="underline-offset-2 hover:text-neutral-300 hover:underline">Privacy Policy</a>. We only receive your email and basic profile.
         </p>
       </div>
     </div>,

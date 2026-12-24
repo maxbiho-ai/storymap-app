@@ -5,6 +5,7 @@ import { useUploadBatch, resolveLocation, MAX_BATCH } from "@/hooks/useUploadBat
 import type { LatLng } from "@/store/mapStore";
 import type { Photo } from "@/types/photo";
 import UploadItemCard from "./UploadItemCard";
+import GpsNotice from "./GpsNotice";
 import LocationAutocomplete, { PlaceChips } from "@/components/LocationAutocomplete";
 
 interface Props {
@@ -104,6 +105,7 @@ export default function BatchUploader({ userId, defaultPhotographer, pickedLocat
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100">
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
+        <GpsNotice userId={userId} />
         {quotaText && (
           <p className={`rounded-lg px-3 py-1.5 text-xs font-medium ${maxPhotos === 0 ? "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-200" : "bg-amber-100 text-amber-900 dark:bg-amber-300/10 dark:text-amber-200"}`}>
             {quotaText}

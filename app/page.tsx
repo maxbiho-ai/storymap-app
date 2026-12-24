@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import MapApp from "@/components/map/MapApp";
+import HomeGate from "@/components/landing/HomeGate";
+import LandingPage from "@/components/landing/LandingPage";
+import { HOME_GATE_SCRIPT } from "@/lib/homeRoute";
 import JsonLd from "@/components/seo/JsonLd";
 import { absoluteUrl, CREATOR_NAME, CREDIT_TEXT, OG_IMAGE, SITE_NAME } from "@/lib/site";
 
@@ -34,7 +37,8 @@ export default function Home() {
   return (
     <>
       <JsonLd data={jsonLd} />
-      <MapApp />
+      <script dangerouslySetInnerHTML={{ __html: HOME_GATE_SCRIPT }} />
+      <HomeGate landing={<LandingPage />} map={<MapApp />} />
     </>
   );
 }

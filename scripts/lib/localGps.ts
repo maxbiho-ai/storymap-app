@@ -138,18 +138,23 @@ function wallOf(v: unknown): number | null {
 
 const metaCache = new Map<string, Meta>();
 
-export async function readMeta(f: LocalFile): Promise<Meta> {
+/**
+ * `et` lets a caller use its own ExifTool instance (longer timeouts, restartable). With `strict` a failed read
+ * throws instead of looking like "no GPS, no time", so callers can retry rather than act on a bad read.
+ */
+export async function readMeta(f: LocalFile, et: Pick<typeof exiftool, "read"> = exiftool, strict = false): Promise<Meta> {
   const hit = metaCache.get(f.abs);
   if (hit) return hit;
   let out: Meta = { gps: null, wallMs: null };
   try {
-    const t = (await exiftool.read(f.abs)) as unknown as Record<string, unknown>;
+    const t = (await et.read(f.abs)) as unknown as Record<string, unknown>;
     let gps = validGps(num(t.GPSLatitude), num(t.GPSLongitude));
     if (!gps && typeof t.GPSCoordinates === "string") gps = parseIso6709(t.GPSCoordinates);
     // videos: the local creation date (QuickTime Keys) beats the UTC CreateDate
     const wall = wallOf(t.DateTimeOriginal) ?? wallOf(t.CreationDate) ?? wallOf(t.ContentCreateDate) ?? wallOf(t.CreateDate) ?? wallOf(t.MediaCreateDate);
     out = { gps, wallMs: wall };
-  } catch {
+  } catch (err) {
+    if (strict) throw err;
     /* unreadable file: no GPS, no time */
   }
   metaCache.set(f.abs, out);

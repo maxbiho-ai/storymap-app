@@ -7,6 +7,7 @@
  * Reads with the anon key: public photos and published routes only.
  */
 import { writeFileSync } from "node:fs";
+import { ROUTES_PUBLIC } from "@/lib/features";
 import { listPublicPhotos, listPublishedRoutes } from "@/lib/server/publicContent";
 import { absoluteUrl, photoPath, routePath } from "@/lib/site";
 
@@ -21,15 +22,15 @@ const entry = (path: string, date?: string, image?: string | null) =>
   ].join("\n");
 
 async function main() {
-  const [photos, routes] = await Promise.all([listPublicPhotos(), listPublishedRoutes()]);
+  const [photos, routes] = await Promise.all([listPublicPhotos(), ROUTES_PUBLIC ? listPublishedRoutes() : []]);
   // An empty sitemap would tell search engines the photos are gone
   if (!photos.length) throw new Error("No public photos came back; sitemap.xml was left as it is");
   const routeDate = (r: (typeof routes)[number]) => r.updated_at ?? r.created_at;
   const newest = [...photos.map((p) => p.created_at), ...routes.map(routeDate)].reduce((a, b) => (Date.parse(a) > Date.parse(b) ? a : b));
   const urls = [
     entry("/", newest),
-    entry("/landing"),
     entry("/privacy"),
+    entry("/terms"),
     ...routes.map((r) => entry(routePath(r.slug), routeDate(r), r.cover_url)),
     ...photos.map((p) => entry(photoPath(p.id), p.created_at, p.photo_url)),
   ];

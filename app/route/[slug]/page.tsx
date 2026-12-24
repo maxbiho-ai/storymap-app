@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AppSwitcher from "@/components/AppSwitcher";
 import JsonLd from "@/components/seo/JsonLd";
+import MapCta from "@/components/site/MapCta";
+import SiteFooter from "@/components/site/SiteFooter";
+import { ROUTES_PUBLIC } from "@/lib/features";
 import { clip } from "@/lib/photoText";
 import { allStops, fmtKm, FREE_TIPS, LIGHT_ICON, routeDistanceKm, TIP_ICON, type CuratedRoute } from "@/lib/readyRoutes";
 import { getPublicPhotoIds, getPublishedRoute } from "@/lib/server/publicContent";
@@ -17,6 +20,7 @@ const summary = (r: CuratedRoute) =>
   `${r.days}-day photography route${r.country ? ` in ${r.country}` : ""} with ${r.stops_count} stops, best light windows and GPS coordinates.`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!ROUTES_PUBLIC) return { title: `Ready Routes: under construction · ${SITE_NAME}`, robots: { index: false } };
   const r = await getPublishedRoute((await params).slug);
   if (!r) return { title: `Route not found · ${SITE_NAME}`, robots: { index: false } };
   const title = `${r.title}${r.country ? ` — ${r.country}` : ""} | Travel Photography & GPS Route | ${SITE_NAME}`;
@@ -40,6 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function RoutePage({ params }: Props) {
+  if (!ROUTES_PUBLIC) return <UnderConstruction />;
   const r = await getPublishedRoute((await params).slug);
   if (!r) notFound();
 
@@ -161,7 +166,23 @@ export default async function RoutePage({ params }: Props) {
             </ul>
           </section>
         )}
+        <MapCta />
       </article>
+      <SiteFooter className="mt-10" />
+    </main>
+  );
+}
+
+function UnderConstruction() {
+  return (
+    <main className="flex min-h-dvh flex-col bg-neutral-950 text-neutral-200">
+      <div className="mx-auto w-full max-w-xl flex-1 px-5 py-16 text-center">
+        <p className="text-4xl" aria-hidden>🚧</p>
+        <h1 className="mt-3 text-2xl font-semibold text-white">Ready Routes: Under Construction</h1>
+        <p className="mt-2 text-sm text-neutral-400">We&apos;re finalizing field-verified, curated photography routes. This one will be back once it has been checked.</p>
+        <MapCta />
+      </div>
+      <SiteFooter />
     </main>
   );
 }

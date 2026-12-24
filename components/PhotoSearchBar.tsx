@@ -1,5 +1,6 @@
 "use client";
 
+import AiBadge from "@/components/AiBadge";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeTag } from "@/lib/tags";
 import { geocodeAreas, areaLabel, kindLabel } from "@/lib/geocode";
@@ -278,6 +279,7 @@ export default function PhotoSearchBar({ value, onChange, resultCount, loading, 
           aria-expanded={showSuggestions}
         />
 
+        {aiMode && <AiBadge className="max-md:order-last" />}
         {aiMode && (
           <button type="button" onClick={() => void runAi()} disabled={aiBusy || draft.trim().length < 2} className="shrink-0 rounded-full bg-violet-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-violet-400 disabled:opacity-40">
             {aiBusy ? "Thinking…" : "Search"}

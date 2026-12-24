@@ -42,10 +42,14 @@ export async function redeemInviteCode(code: string): Promise<{ ok: true } | { o
   return r.ok ? { ok: true } : { ok: false, error: r.error ?? "Invalid invite code" };
 }
 
-export async function hasPendingRequest(userId: string): Promise<boolean> {
-  const { data } = await getSupabase().from("access_requests").select("id").eq("user_id", userId).eq("status", "pending").limit(1);
-  return Boolean(data?.length);
+/** When the caller's open access request was sent, or null */
+export async function pendingRequestDate(userId: string): Promise<string | null> {
+  const { data } = await getSupabase().from("access_requests").select("created_at").eq("user_id", userId).eq("status", "pending").limit(1);
+  return (data?.[0]?.created_at as string | undefined) ?? null;
 }
+
+/** What people are told to expect after asking for upload access */
+export const ACCESS_REVIEW_TIME = "usually within 3 days";
 
 /** Saves the request, then pings the admin. A failed notification never fails the request. */
 export async function submitAccessRequest(input: { userId: string; email: string; fullName: string; message: string }): Promise<void> {

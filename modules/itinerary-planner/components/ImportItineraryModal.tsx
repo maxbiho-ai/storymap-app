@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import AiBadge from "@/components/AiBadge";
 import { isoDate } from "@/lib/trip";
 import { requestParse } from "../api";
 import { buildTrip } from "../geocode";
@@ -119,7 +120,10 @@ export default function ImportItineraryModal({ signedIn, onRequireLogin }: { sig
     <div className="pointer-events-auto fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-2 backdrop-blur-sm sm:items-center" onPointerDown={(e) => e.target === e.currentTarget && !progress && close()}>
       <div role="dialog" aria-modal="true" aria-label="Import AI Itinerary" className="flex max-h-[92dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#1E293B] text-slate-100 shadow-2xl">
         <div className="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">
-          <h2 className="text-sm font-semibold">✨ Import AI Itinerary</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-semibold">✨ Import AI Itinerary</h2>
+            <AiBadge note="up to 8 per 10 min" />
+          </div>
           <button type="button" onClick={close} aria-label="Close" className="text-xl leading-none text-slate-400 hover:text-white">×</button>
         </div>
         <div role="tablist" className="flex gap-1 px-4 pt-3">

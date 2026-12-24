@@ -13,7 +13,7 @@ export const EXACT_ZOOM = 16;
  * Its own instance (id "storybook-map"), so it never moves the main map. Wheel, drag and keyboard
  * events stay inside it: the book ignores keys whose target is inside `[data-book-map]`.
  */
-export default function BookMap({ latitude, longitude, label }: { latitude: number; longitude: number; label: string }) {
+export default function BookMap({ latitude, longitude, label, hideCoords = false }: { latitude: number; longitude: number; label: string; hideCoords?: boolean }) {
   const ref = useRef<MapRef>(null);
   const [failed, setFailed] = useState(false);
 
@@ -64,7 +64,7 @@ export default function BookMap({ latitude, longitude, label }: { latitude: numb
         title="Back to the exact spot"
         className="absolute bottom-1.5 left-1.5 rounded bg-neutral-950/85 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-amber-200/90 ring-1 ring-white/10 hover:text-amber-100"
       >
-        ⌖ {latitude.toFixed(5)}, {longitude.toFixed(5)}
+        ⌖ {hideCoords ? "Approximate area" : `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`}
       </button>
     </div>
   );

@@ -69,6 +69,15 @@ export default function AuthButton({ user, loading, onLogin, onSignOut, onAdmin 
               Admin panel
             </button>
           )}
+          {[
+            { href: "/account", label: "Account & settings" },
+            { href: "/map?mine=1", label: "My photos" },
+            { href: "/account#plan", label: "Plan & AI credits" },
+          ].map((l) => (
+            <a key={l.href} href={l.href} className="block w-full px-4 py-2.5 text-start text-neutral-200 hover:bg-white/5">
+              {l.label}
+            </a>
+          ))}
           <button
             type="button"
             onClick={() => { setMenuOpen(false); onSignOut(); }}

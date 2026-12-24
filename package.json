@@ -10,6 +10,7 @@
     "import:trip": "tsx --conditions=react-server scripts/import-trip.ts",
     "seed:routes": "tsx scripts/seed-routes.ts",
     "sync:gps": "tsx --conditions=react-server scripts/sync-local-gps.ts",
+    "sync:nef": "tsx --conditions=react-server scripts/sync-nef-gps.ts",
     "backfill:gps": "tsx --conditions=react-server scripts/backfill-storymap-gps.ts",
     "fix:historical": "tsx --conditions=react-server scripts/fix-historical-locations.ts"
   },

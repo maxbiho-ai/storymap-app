@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { PUBLIC_PHOTO_COLUMNS } from "@/lib/photoColumns";
 import { normalizeRoute, type CuratedRoute } from "@/lib/readyRoutes";
 import type { Photo } from "@/types/photo";
+import { fetchGpsPrivacy, type GpsPrivacy } from "@/lib/gpsPrivacy";
 
 /**
  * What search engines may see: read with the anon key, so RLS applies exactly as for a signed-out visitor
@@ -24,6 +25,11 @@ export const getPublicPhoto = cache(async (id: string): Promise<Photo | null> =>
   if (error) throw new Error(error.message);
   return (data as unknown as Photo | null) ?? null;
 });
+
+/** The uploader's GPS privacy level ("exact" before migration 016) */
+export async function getGpsPrivacy(userId: string): Promise<GpsPrivacy> {
+  return (await fetchGpsPrivacy(anon())).get(userId) ?? "exact";
+}
 
 export type PhotoLink = Pick<Photo, "id" | "title" | "location_name" | "thumb_url" | "photo_url">;
 
