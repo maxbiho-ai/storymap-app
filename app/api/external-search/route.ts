@@ -21,8 +21,8 @@ const likeSafe = (s: string) => s.replace(/[%_\]/g, (c) => `\${c}`).replace(/[,(
 /** "waterfalls" → "waterfall": tags are usually singular */
 const stem = (t: string) => (t.length > 3 && t.endsWith("s") ? t.slice(0, -1) : t);
 
-/** Trip folder = first segment of the archive importer's source_key ("<trip>/<subfolder>/<name>") */
-const tripOf = (sourceKey: string | null) => (sourceKey ? sourceKey.split("/")[0] || null : null);
+/** Trip number from the archive importer's source_key ("trip 18 - <folder name>/..."). The folder name itself never leaves the server. */
+const tripNumber = (sourceKey: string | null) => /^trip (\d+)\b/i.exec(sourceKey ?? "")?.[1] ?? null;
 
 interface Row {
   id: string;
@@ -48,12 +48,12 @@ interface Row {
 }
 
 /**
- * GET /api/external-search?q=iceland%20waterfalls&tripId=<trip folder>&limit=50
+ * GET /api/external-search?q=iceland%20waterfalls&tripId=trip-18&limit=50
  * Authorization: Bearer <EXTERNAL_PUBLISH_SECRET>   (same secret as /api/external-publish)
  *
- * Public photos only. Every word of `q` must match the place, title, description / story, trip name
- * or a tag (country names live in the location name). `tripId` narrows to one imported trip folder.
- * → 200 { items: [{ id, title, location_name, country, tags, trip_name, image_url, lat, lon,
+ * Public photos only. Every word of `q` must match the place, title, description / story
+ * or a tag (country names live in the location name). `tripId` ("trip-18") narrows to one imported trip.
+ * → 200 { items: [{ id, title, location_name, country, tags, trip_id, trip_name, image_url, lat, lon,
  *                   camera, lens, aperture, shutter_speed, iso, solar_phase, taken_at }] }
  */
 export async function GET(req: Request) {
@@ -73,7 +73,12 @@ export async function GET(req: Request) {
       .order("taken_at", { ascending: false, nullsFirst: false })
       .limit(Math.min(limit, MAX_LIMIT));
 
-    if (tripId) query = query.ilike("source_key", `${likeSafe(tripId).toLowerCase()}/%`);
+    if (tripId) {
+      // "trip-18" or "18"; an old-style folder name still works through its "trip 18" prefix
+      const n = /^(?:trip[\s-]*)?(\d+)\b/i.exec(tripId)?.[1];
+      if (!n) throw new HttpError(400, 'tripId must look like "trip-18"');
+      query = query.ilike("source_key", `trip ${n} - %`);
+    }
 
     for (const word of q.split(/\s+/).filter(Boolean).slice(0, 8)) {
       const w = likeSafe(word);
@@ -87,7 +92,6 @@ export async function GET(req: Request) {
           `title.ilike.%${w}%`,
           `description.ilike.%${w}%`,
           `story.ilike.%${w}%`,
-          `source_key.ilike.%${w}%`,
           ...tagConds,
         ]
           .filter(Boolean)
@@ -100,13 +104,15 @@ export async function GET(req: Request) {
 
     const items = ((data ?? []) as Row[]).map((p) => {
       const solar = getSolarPhase(p.taken_at, p.latitude, p.longitude);
+      const trip = tripNumber(p.source_key);
       return {
         id: p.id,
         title: p.title,
         location_name: p.location_name,
         country: countryFromLocation(p.location_name),
         tags: p.tags ?? [],
-        trip_name: tripOf(p.source_key),
+        trip_id: trip ? `trip-${trip}` : null,
+        trip_name: trip ? `Trip ${trip}` : null,
         image_url: p.image_urls?.[0] ?? p.photo_url,
         lat: p.latitude,
         lon: p.longitude,

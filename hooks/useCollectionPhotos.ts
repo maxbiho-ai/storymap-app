@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getSupabase } from "@/lib/supabase/client";
+import { PUBLIC_PHOTO_COLUMNS } from "@/lib/photoColumns";
 import type { Photo } from "@/types/photo";
 
 /**
@@ -22,7 +23,7 @@ export function useCollectionPhotos(collectionId: string | null, version: number
     setLoading(true);
     getSupabase()
       .from("collection_items")
-      .select("sort_order, created_at, photo:photos(*)")
+      .select(`sort_order, created_at, photo:photos(${PUBLIC_PHOTO_COLUMNS})`)
       .eq("collection_id", collectionId)
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true })

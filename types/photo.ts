@@ -42,6 +42,8 @@ export interface Photo {
   access_info: string | null;
   /** Archive importer: canonical "<trip>/<subfolder>/<name>" key (migration 008) */
   source_key?: string | null;
+  /** Camera file name ("dsc_2366"), generated from source_key (migration 017) */
+  file_stem?: string | null;
   /** Field notes: permit, drone rules, tickets */
   permit_info: string | null;
   /** Canonical English country (migration 012) */

@@ -1,7 +1,7 @@
 import { getSupabase } from "@/lib/supabase/client";
 import { MATCH_RADIUS_KM, pickPhoto, type SpotCandidate, type SpotLink } from "@/lib/deepLink";
 
-const COLUMNS = "id, latitude, longitude, source_key, storage_path";
+const COLUMNS = "id, latitude, longitude, file_stem, storage_path";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** The photo a spot link points at, among the rows this visitor may read (row level security applies) */

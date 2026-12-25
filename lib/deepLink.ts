@@ -46,7 +46,7 @@ export interface SpotCandidate {
   id: string;
   latitude: number;
   longitude: number;
-  source_key?: string | null;
+  file_stem?: string | null;
   storage_path?: string | null;
 }
 
@@ -60,6 +60,6 @@ export function pickPhoto(candidates: SpotCandidate[], link: SpotLink): SpotCand
     .filter((x) => x.km <= MATCH_RADIUS_KM)
     .sort((a, b) => a.km - b.km);
   const stem = wanted ? fileStem(wanted) : "";
-  const byName = stem ? near.find(({ c }) => [c.source_key, c.storage_path].some((n) => n && fileStem(n) === stem)) : undefined;
+  const byName = stem ? near.find(({ c }) => [c.file_stem, c.storage_path].some((n) => n && fileStem(n) === stem)) : undefined;
   return (byName ?? near[0])?.c ?? null;
 }

@@ -123,6 +123,8 @@ export function isDirtyLocationName(raw: string | null | undefined): boolean {
 export function looksClean(name: string | null | undefined): boolean {
   if (!name) return false;
   if (NON_LATIN.test(name)) return false;
+  // camera / phone file and folder names ("Img Moti", "DSC_0012", "Trip 18") are never a place
+  if (/\b(?:img|dsc|dcim|whatsapp|trip \d+)\b|\bDSC_|\bIMG[-_]/i.test(name)) return false;
   return !name.split(/,|\s+[-–]\s+/).some((s) => DAY_RE.test(s.trim()) || DATE_RE.test(s.trim()));
 }
 
