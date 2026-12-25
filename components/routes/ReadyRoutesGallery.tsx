@@ -67,8 +67,8 @@ export default function ReadyRoutesGallery() {
           <div>
             <h2 id="ready-routes-title" className="text-lg font-semibold">🗺️ Ready Routes</h2>
             <p className="text-xs text-neutral-400">
-              {building ? "Under construction" : "Curated multi-day photography itineraries, built from real geotagged shots. Open one to see it on the map."}
-              {!ROUTES_PUBLIC && isAdmin ? " · Admin preview: visitors see “Under Construction”." : ""}
+              {building ? "SOON" : "Curated multi-day photography itineraries, built from real geotagged shots. Open one to see it on the map."}
+              {!ROUTES_PUBLIC && isAdmin ? " · Admin preview: visitors see “SOON”." : ""}
             </p>
           </div>
           {isAdmin && (
@@ -93,7 +93,7 @@ export default function ReadyRoutesGallery() {
           {building ? (
             <div className="mx-auto max-w-md py-12 text-center">
               <p className="text-4xl" aria-hidden>🚧</p>
-              <h3 className="mt-3 text-lg font-semibold">Under Construction</h3>
+              <h3 className="mt-3 text-lg font-semibold">SOON</h3>
               <p className="mt-2 text-sm text-neutral-400">We&apos;re finalizing field-verified, curated photography routes: every stop checked for light, access and parking. They&apos;ll appear here when ready.</p>
               <button type="button" onClick={() => setOpen(false)} className="mt-5 min-h-11 rounded-xl bg-amber-300 px-4 text-sm font-semibold text-neutral-900 hover:bg-amber-200">Back to the map</button>
             </div>

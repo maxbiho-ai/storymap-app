@@ -794,6 +794,7 @@ function StoryMap() {
             <span aria-hidden className="text-[13px]">🗺️</span>
             <span className="hidden lg:inline">Ready Routes</span>
             <span className="lg:hidden">Routes</span>
+            {!ROUTES_PUBLIC && !access.isAdmin && <span className="rounded bg-amber-300 px-1 text-[9px] font-bold leading-4 text-neutral-900">SOON</span>}
           </button>
           <button
             type="button"
@@ -930,6 +931,7 @@ function StoryMap() {
                     </button>
                     <button type="button" onClick={() => { setMobilePanel(null); setRoutesGalleryOpen(true); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>🗺️</span> Ready Routes
+                      {!ROUTES_PUBLIC && !access.isAdmin && <span className="ml-auto rounded bg-amber-300 px-1.5 py-0.5 text-[10px] font-bold text-neutral-900">SOON</span>}
                     </button>
                     <div className="flex items-center gap-2">
                       <ListsMenu />

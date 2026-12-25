@@ -1,6 +1,8 @@
 "use client";
 
 import AiBadge from "@/components/AiBadge";
+import SearchSignInPrompt from "@/components/auth/SearchSignInPrompt";
+import { useAuth } from "@/hooks/useAuth";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { normalizeTag } from "@/lib/tags";
 import { geocodeAreas, areaLabel, kindLabel } from "@/lib/geocode";
@@ -68,6 +70,10 @@ export default function PhotoSearchBar({ value, onChange, resultCount, loading, 
   // A country typed in the box ("iceland waterfall") is the country scope; remember that we set it, so deleting the word lifts it
   const autoCountry = useRef<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Guests don't search: typing or Enter offers Google sign-in instead (not while the session is still loading)
+  const { user, loading: authLoading } = useAuth();
+  const guest = !authLoading && !user;
+  const [signInPrompt, setSignInPrompt] = useState(false);
 
   // Keep the box in sync when the filters are reset from outside (notification click, Clear…)
   const isEmpty = !value.query && !value.tags.length && !value.photographer && !value.area;
@@ -82,7 +88,7 @@ export default function PhotoSearchBar({ value, onChange, resultCount, loading, 
     parsed.person !== null ? "person" : parsed.partialTag !== null || !draft.trim() ? "tag" : "place";
 
   // Places from Mapbox Geocoding for plain text (debounced, stale requests aborted)
-  const placeQuery = mode === "place" ? parsed.text : "";
+  const placeQuery = mode === "place" && !guest ? parsed.text : "";
   useEffect(() => {
     if (placeQuery.trim().length < 2) {
       setPlaces([]);
@@ -134,6 +140,12 @@ export default function PhotoSearchBar({ value, onChange, resultCount, loading, 
     setDraft(next);
     setActive(0);
     setNavigated(false);
+    if (guest) {
+      // Opens when typing starts; once dismissed it stays closed until Enter or a fresh search
+      if (!next.trim()) setSignInPrompt(false);
+      else if (!draft.trim()) setSignInPrompt(true);
+      return;
+    }
     if (aiMode) return;
     const { text: full } = parseSearch(next);
     const { country, rest: text } = splitCountry(full);
@@ -172,6 +184,7 @@ export default function PhotoSearchBar({ value, onChange, resultCount, loading, 
     setDraft("");
     setPlaces([]);
     setAiNote(null);
+    setSignInPrompt(false);
     autoCountry.current = null;
     setCountryFilter(null);
     onChange({ query: "", tags: [], photographer: null, area: null });
@@ -179,6 +192,7 @@ export default function PhotoSearchBar({ value, onChange, resultCount, loading, 
 
   const runAi = async () => {
     const prompt = draft.trim();
+    if (guest) return setSignInPrompt(true);
     if (prompt.length < 2 || aiBusy) return;
     if (!useMapStore.getState().currentUserId) return useMapStore.getState().requestLogin();
     setAiBusy(true);
@@ -203,9 +217,10 @@ export default function PhotoSearchBar({ value, onChange, resultCount, loading, 
   };
 
   const hasFilters = !isEmpty;
-  const showSuggestions = focused && suggestions.length > 0;
+  const showSuggestions = focused && suggestions.length > 0 && !(guest && (signInPrompt || draft.trim()));
 
   const onEnter = () => {
+    if (guest) return setSignInPrompt(true);
     if (aiMode) return void runAi();
     if (mode === "place") {
       // Arrowed onto a place → that place; otherwise text that names a place ("Germany") → the top match
@@ -218,8 +233,8 @@ export default function PhotoSearchBar({ value, onChange, resultCount, loading, 
   };
 
   return (
-    <div className="relative w-full max-w-xl">
-      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-neutral-200 bg-white/95 px-3 py-2 shadow-md backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
+    <div className={`relative w-full max-w-xl ${guest && signInPrompt ? "z-40" : ""}`} onKeyDown={(e) => e.key === "Escape" && setSignInPrompt(false)}>
+      <div className="relative flex flex-wrap items-center gap-1.5 rounded-2xl border border-neutral-200 bg-white/95 px-3 py-2 shadow-md backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
         <svg aria-hidden viewBox="0 0 20 20" className="h-4 w-4 shrink-0 fill-neutral-400">
           <path d="M8.5 3a5.5 5.5 0 014.38 8.83l3.65 3.64-1.06 1.06-3.64-3.65A5.5 5.5 0 118.5 3zm0 1.5a4 4 0 100 8 4 4 0 000-8z" />
         </svg>
@@ -291,6 +306,7 @@ export default function PhotoSearchBar({ value, onChange, resultCount, loading, 
             Clear
           </button>
         )}
+        {guest && signInPrompt && <SearchSignInPrompt onClose={() => setSignInPrompt(false)} />}
       </div>
 
       {aiNote && <p role="status" className="mt-1 rounded-lg bg-violet-950/80 px-3 py-1 text-xs text-violet-100">✨ {aiNote}</p>}
