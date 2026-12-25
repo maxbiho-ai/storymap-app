@@ -98,7 +98,7 @@ const TIERS: Tier[] = [
     name: "Pro Photographer",
     tagline: "For the serious light-chaser",
     monthly: 5,
-    annual: 45,
+    annual: 15,
     popular: true,
     features: [
       "Up to 5,000 photos in 4K",
@@ -114,7 +114,7 @@ const TIERS: Tier[] = [
     name: "Creator & Guide",
     tagline: "Publish and grow an audience",
     monthly: 10,
-    annual: 90,
+    annual: 30,
     features: [
       "Unlimited photos",
       "1,500 AI analyses / month",
@@ -130,7 +130,7 @@ const Check = () => (
   </svg>
 );
 
-/** 3-tier pricing with a monthly / annual (25% off) toggle; paid tiers open the free-beta modal */
+/** 3-tier pricing with a monthly / annual (75% off) toggle; paid tiers open the free-beta modal */
 export function Pricing() {
   const [billing, setBilling] = useState<Billing>("annual");
   const [betaTier, setBetaTier] = useState<Tier | null>(null);
@@ -150,7 +150,7 @@ export function Pricing() {
               className={`rounded-full px-4 py-1.5 font-semibold transition ${billing === b ? "bg-white text-neutral-950" : "text-neutral-300 hover:text-white"}`}
             >
               {b === "monthly" ? "Monthly" : "Annual"}
-              {b === "annual" && <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${billing === b ? "bg-emerald-500 text-white" : "bg-emerald-400/20 text-emerald-300"}`}>−25%</span>}
+              {b === "annual" && <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${billing === b ? "bg-emerald-500 text-white" : "bg-emerald-400/20 text-emerald-300"}`}>−75%</span>}
             </button>
           ))}
         </div>

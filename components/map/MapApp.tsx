@@ -8,6 +8,7 @@ import BatchUploader from "@/components/upload/BatchUploader";
 import FloatingGallery from "@/components/gallery/FloatingGallery";
 import PhotoDrawer from "@/components/map/PhotoDrawer";
 import AuthButton from "@/components/auth/AuthButton";
+import HelpButton from "@/components/ui/HelpButton";
 import AuthModal from "@/components/auth/AuthModal";
 import RouteEditor from "@/components/routes/RouteEditor";
 import { useAuth } from "@/hooks/useAuth";
@@ -774,10 +775,6 @@ function StoryMap() {
           {filterPills}
         </div>
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 pt-0.5">
-          <a href="/landing" className={`${TB_BASE} ${TB_IDLE} hidden md:flex`}>
-            <span className="hidden xl:inline">Features &amp; Pricing</span>
-            <span className="xl:hidden">Pricing</span>
-          </a>
           <button
             type="button"
             onClick={onBookButton}
@@ -819,6 +816,7 @@ function StoryMap() {
           </button>
           <ListsMenu />
           <NotificationsBell onNavigate={onNotification} />
+          <HelpButton />
           <AuthButton user={user} loading={authLoading} onLogin={() => { setUploadAfterLogin(false); setAuthOpen(true); }} onSignOut={signOut} onAdmin={access.isAdmin ? () => setAdminOpen(true) : undefined} />
         </div>
       </header>
@@ -933,13 +931,11 @@ function StoryMap() {
                     <button type="button" onClick={() => { setMobilePanel(null); setRoutesGalleryOpen(true); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>🗺️</span> Ready Routes
                     </button>
-                    <a href="/landing" className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
-                      <span aria-hidden>✦</span> Features &amp; Pricing
-                    </a>
                     <div className="flex items-center gap-2">
                       <ListsMenu />
                       <NotificationsBell onNavigate={(n) => { setMobilePanel(null); onNotification(n); }} />
-                      <div className="ml-auto">
+                      <div className="ml-auto flex items-center gap-2">
+                        <HelpButton className="h-11 w-11" />
                         <AuthButton user={user} loading={authLoading} onLogin={() => { setMobilePanel(null); setUploadAfterLogin(false); setAuthOpen(true); }} onSignOut={signOut} onAdmin={access.isAdmin ? () => { setMobilePanel(null); setAdminOpen(true); } : undefined} />
                       </div>
                     </div>

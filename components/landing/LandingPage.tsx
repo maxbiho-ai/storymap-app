@@ -204,7 +204,7 @@ export default function LandingPage() {
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-300">Pricing</p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">Start free. Upgrade when your archive grows.</h2>
-            <p className="mt-4 text-neutral-400">Pay yearly and save 25%. Every paid plan is free while StoryMap is in beta.</p>
+            <p className="mt-4 text-neutral-400">Pay yearly and save 75%. Every paid plan is free while StoryMap is in beta.</p>
           </div>
           <div className="mt-10">
             <Pricing />
