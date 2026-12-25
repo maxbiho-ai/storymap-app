@@ -6,6 +6,24 @@ export const CONTENT_LAB_URL = "https://content-lab-app.netlify.app/";
 
 export type ContentLabFolder = "past" | "evergreen" | "playbook";
 
+/** The public Gallery (gallery.mscape.net) is Content Lab's Evergreen folder; this is its read-only feed */
+const GALLERY_FEED_URL = "https://lab.mscape.net/api/gallery/public";
+
+/**
+ * StoryMap ids of the photos already in the Gallery; null when the feed can't be read.
+ * Read from the `storymapId` field of the feed items (saved by Content Lab on import).
+ */
+export async function fetchGalleryStoryMapIds(): Promise<Set<string> | null> {
+  try {
+    const r = await fetch(GALLERY_FEED_URL, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) return null;
+    const { photos } = (await r.json()) as { photos: { storymapId?: string | null }[] };
+    return new Set(photos.flatMap((p) => (p.storymapId ? [p.storymapId] : [])));
+  } catch {
+    return null;
+  }
+}
+
 export interface ContentLabPayload {
   import_source: "storymap";
   /** past / evergreen (owner only) or playbook (the Idea Bank, anyone) */
