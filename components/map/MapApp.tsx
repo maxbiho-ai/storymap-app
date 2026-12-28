@@ -7,7 +7,7 @@ import PhotoSearchBar from "@/components/PhotoSearchBar";
 import BatchUploader from "@/components/upload/BatchUploader";
 import FloatingGallery from "@/components/gallery/FloatingGallery";
 import PhotoDrawer from "@/components/map/PhotoDrawer";
-import AuthButton from "@/components/auth/AuthButton";
+import AuthButton, { Avatar } from "@/components/auth/AuthButton";
 import HelpButton from "@/components/ui/HelpButton";
 import AuthModal from "@/components/auth/AuthModal";
 import RouteEditor from "@/components/routes/RouteEditor";
@@ -288,7 +288,11 @@ function StoryMap() {
   const fitAll = useCallback(() => {
     const box = boundsOf(pins);
     if (!map || !box) return;
-    if (box[0][0] === box[1][0] && box[0][1] === box[1][1]) map.flyTo({ center: box[0], zoom: 12, essential: true });
+    // Pins on both sides of the world: the middle of their box can be open ocean, so aim at the median pin instead
+    if (box[1][0] - box[0][0] > 200) {
+      const median = (v: number[]) => v.sort((a, b) => a - b)[v.length >> 1];
+      map.flyTo({ center: [median(pins.map((p) => p.longitude)), median(pins.map((p) => p.latitude))], zoom: 1.6, pitch: 0, bearing: 0, offset: isDesktop ? [0, 0] : [0, -130], essential: true });
+    } else if (box[0][0] === box[1][0] && box[0][1] === box[1][1]) map.flyTo({ center: box[0], zoom: 12, essential: true });
     else map.fitBounds(box, { padding: { top: 130, bottom: 80, left: isDesktop ? 400 : 50, right: 60 }, maxZoom: 14, duration: 1400 });
   }, [map, pins, isDesktop]);
 
@@ -344,8 +348,12 @@ function StoryMap() {
   // Login / logout changes what RLS returns (private photos): reload
   const userId = user?.id ?? null;
   useEffect(() => setCurrentUser(userId), [userId, setCurrentUser]);
+  // The session the page opened with needs no reload: the first query already waits for it (reloading downloaded every pin twice)
+  const loadedFor = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    refresh();
+    if (authLoading) return;
+    if (loadedFor.current !== undefined && loadedFor.current !== userId) refresh();
+    loadedFor.current = userId;
     if (userId) void useSocialStore.getState().loadCollections();
     else {
       setActiveCollection(null);
@@ -357,7 +365,7 @@ function StoryMap() {
       setAdminOpen(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId]);
+  }, [userId, authLoading]);
 
   // Clicked Upload while signed out: once logged in and the profile is read, open the uploader (or the invite modal)
   useEffect(() => {
@@ -752,7 +760,7 @@ function StoryMap() {
     <main className="relative h-dvh w-full overflow-hidden bg-neutral-950">
       <div className="absolute inset-0">
         {prefsReady ? (
-          <MapView pins={mapPins} groups={mapGroups} selected={selectedPhoto} stack={selectedStack} countryCounts={countryCounts} countryPills={countryPills} visitedCountries={visitedCountries} route={route} timeline={timeline} />
+          <MapView pins={mapPins} groups={mapGroups} selected={selectedPhoto} stack={selectedStack} countryCounts={countryCounts} countryPills={countryPills} visitedCountries={visitedCountries} route={route} timeline={timeline} onShowAll={fitAll} />
         ) : (
           <div className="h-full w-full animate-pulse bg-neutral-900" />
         )}
@@ -826,7 +834,7 @@ function StoryMap() {
       {/* Mobile header: one floating search + filter icon + menu icon */}
       {!isDesktop && (
         <header className={`pointer-events-none absolute inset-x-0 top-0 z-20 px-2 pt-[max(0.5rem,env(safe-area-inset-top))] ${pickMode || gpsEdit ? "opacity-0 [&_*]:!pointer-events-none" : ""}`}>
-          <div className="flex items-start justify-end gap-1.5">
+          <div className="flex items-start justify-end gap-1 min-[390px]:gap-1.5">
             <AppSwitcher className="mr-auto" />
             <button
               type="button"
@@ -836,6 +844,8 @@ function StoryMap() {
             >
               <span aria-hidden>🔍</span>
             </button>
+            {/* Signed out, "My Photos" could only ask to sign in: the Sign in button takes its place */}
+            {(user || authLoading) && (
             <button
               type="button"
               onClick={toggleMine}
@@ -844,8 +854,12 @@ function StoryMap() {
               title="רק תמונות שלי"
               className={`pointer-events-auto flex h-[46px] shrink-0 items-center gap-1 rounded-2xl px-3 text-xs font-semibold shadow-lg backdrop-blur ${myPhotosOnly && myUserId ? "bg-amber-300 text-neutral-900" : "bg-neutral-950/85 text-white"}`}
             >
-              <span aria-hidden>👤</span> My Photos
+              <span aria-hidden>👤</span> <span className="hidden min-[390px]:inline">My Photos</span><span className="min-[390px]:hidden">Mine</span>
             </button>
+            )}
+            <div className="pointer-events-auto shrink-0">
+              <AuthButton mobile user={user} loading={authLoading} onLogin={() => { setMobilePanel(null); setUploadAfterLogin(false); setAuthOpen(true); }} onSignOut={signOut} onAdmin={access.isAdmin ? () => { setMobilePanel(null); setAdminOpen(true); } : undefined} />
+            </div>
             <button
               type="button"
               onClick={() => setMobilePanel((m) => (m === "filter" ? null : "filter"))}
@@ -863,7 +877,7 @@ function StoryMap() {
               aria-expanded={mobilePanel === "menu"}
               className="pointer-events-auto flex h-[46px] w-11 shrink-0 items-center justify-center rounded-2xl bg-neutral-950/85 text-lg text-white shadow-lg backdrop-blur"
             >
-              {user ? <span className="flex flex-col items-center leading-none"><span className="text-sm font-bold uppercase text-amber-300">{((user.user_metadata?.full_name as string | undefined) || user.email || "?").charAt(0)}</span><span aria-hidden className="text-[11px]">☰</span></span> : "☰"}
+              ☰
             </button>
           </div>
           <div className="pointer-events-auto">{filterPills}</div>
@@ -917,6 +931,22 @@ function StoryMap() {
                   </div>
                 ) : (
                   <div className="space-y-2">
+                    {user ? (
+                      <div className="flex items-center gap-3 rounded-xl bg-white/5 p-2.5">
+                        <Avatar user={user} className="h-10 w-10 text-base" />
+                        <a href="/account" className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold" dir="auto">{(user.user_metadata?.full_name as string | undefined) || "Signed in"}</span>
+                          <span className="block truncate text-xs text-neutral-400">{user.email}</span>
+                        </a>
+                        <button type="button" onClick={() => { setMobilePanel(null); void signOut(); }} className="min-h-10 shrink-0 rounded-lg px-2 text-xs font-semibold text-red-300 active:bg-white/10">Log out</button>
+                      </div>
+                    ) : (
+                      !authLoading && (
+                        <button type="button" onClick={() => { setMobilePanel(null); setUploadAfterLogin(false); setAuthOpen(true); }} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-white text-sm font-bold text-neutral-900 active:bg-neutral-200">
+                          Sign in
+                        </button>
+                      )
+                    )}
                     <button type="button" onClick={() => { setMobilePanel(null); toggleUpload(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-amber-300 px-4 text-sm font-semibold text-neutral-900">
                       <span className="text-lg leading-none">+</span> {user && !accessLoading && !canUploadNow ? "Request upload access" : "Upload photos"}
                     </button>
@@ -938,7 +968,6 @@ function StoryMap() {
                       <NotificationsBell onNavigate={(n) => { setMobilePanel(null); onNotification(n); }} />
                       <div className="ml-auto flex items-center gap-2">
                         <HelpButton className="h-11 w-11" />
-                        <AuthButton user={user} loading={authLoading} onLogin={() => { setMobilePanel(null); setUploadAfterLogin(false); setAuthOpen(true); }} onSignOut={signOut} onAdmin={access.isAdmin ? () => { setMobilePanel(null); setAdminOpen(true); } : undefined} />
                       </div>
                     </div>
                   </div>

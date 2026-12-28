@@ -68,16 +68,24 @@ export function spotPhotoCount(members: Pin[]): number {
 const PAGE = 1000;
 const MAX_PINS = 60_000;
 
-/** All pins matching the DB filters, paginated (PostgREST caps a response at 1000 rows) */
+/** Pages requested at once after the first one */
+const PARALLEL = 5;
+
+async function fetchPage(filters: DbFilters, from: number): Promise<Pin[]> {
+  const q = applyPhotoFilters(getSupabase().from("photos").select(PIN_COLUMNS).order("id"), filters).range(from, from + PAGE - 1);
+  const { data, error } = await q;
+  if (error) throw new Error(error.message);
+  return ((data ?? []) as unknown as RawPin[]).map(toPin);
+}
+
+/** All pins matching the DB filters, paginated (PostgREST caps a response at 1000 rows); later pages load in parallel */
 export async function fetchPins(filters: DbFilters): Promise<Pin[]> {
-  const out: Pin[] = [];
-  for (let from = 0; from < MAX_PINS; from += PAGE) {
-    const q = applyPhotoFilters(getSupabase().from("photos").select(PIN_COLUMNS).order("id"), filters).range(from, from + PAGE - 1);
-    const { data, error } = await q;
-    if (error) throw new Error(error.message);
-    const rows = (data ?? []) as unknown as RawPin[];
-    for (const r of rows) out.push(toPin(r));
-    if (rows.length < PAGE) break;
+  const out = await fetchPage(filters, 0);
+  let more = out.length === PAGE;
+  for (let from = PAGE; more && from < MAX_PINS; from += PARALLEL * PAGE) {
+    const pages = await Promise.all(Array.from({ length: PARALLEL }, (_, i) => fetchPage(filters, from + i * PAGE)));
+    for (const rows of pages) out.push(...rows);
+    more = pages.every((rows) => rows.length === PAGE);
   }
   return out;
 }

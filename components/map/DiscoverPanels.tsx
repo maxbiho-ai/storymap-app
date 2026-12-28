@@ -16,6 +16,10 @@ import { MAP_ID } from "./constants";
 import { photoAlt } from "@/lib/photoText";
 
 const NEW_LIMIT = 30;
+/** Only what the filmstrip shows: the full row loads when a card is opened */
+const NEW_COLUMNS = "id, latitude, longitude, location_name, title, thumb_url, photo_url, taken_at, created_at";
+const NEW_TIMEOUT_MS = 10_000;
+type ListPhoto = Pick<Photo, "id" | "latitude" | "longitude" | "location_name" | "title" | "thumb_url" | "photo_url" | "taken_at" | "created_at">;
 const RADII = [2, 10, 50] as const;
 const ZOOM_FOR_RADIUS: Record<number, number> = { 2: 13, 10: 11, 50: 8.5 };
 
@@ -37,7 +41,7 @@ function relativeDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-function PhaseBadge({ photo }: { photo: Photo }) {
+function PhaseBadge({ photo }: { photo: Pick<Photo, "taken_at" | "latitude" | "longitude"> }) {
   const sp = getSolarPhase(photo.taken_at, photo.latitude, photo.longitude);
   if (!sp) return null;
   return <span className={`inline-block max-w-full truncate rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${PHASE_STYLE[sp.phase]}`}>{solarPhaseLabel(sp)}</span>;
@@ -136,7 +140,7 @@ function useOpenPhoto(onOpened?: () => void) {
   const { [MAP_ID]: map } = useMap();
   const select = useMapStore((s) => s.select);
   return useCallback(
-    (p: Photo) => {
+    (p: Pick<Photo, "id" | "latitude" | "longitude">) => {
       select(p.id);
       map?.flyTo({ center: [p.longitude, p.latitude], zoom: 13, duration: 1400, essential: true });
       onOpened?.();
@@ -151,30 +155,48 @@ function NewPhotos({ onClose }: { onClose: () => void }) {
   const isDesktop = useIsDesktop();
   const deleted = useMapStore((s) => s.deleted);
   const selectedId = useMapStore((s) => s.selectedId);
-  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [photos, setPhotos] = useState<ListPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   // On mobile the PhotoCard is a bottom sheet: step out of its way
   const open = useOpenPhoto(isDesktop ? undefined : onClose);
 
   useEffect(() => {
     let alive = true;
+    const abort = new AbortController();
+    const fail = () => {
+      if (!alive) return;
+      alive = false;
+      clearTimeout(timer);
+      abort.abort();
+      setLoading(false);
+      setError("Couldn't load the latest photos. Check your connection and try again.");
+    };
+    // A plain timer, not only the abort signal: the request can also stall before fetch (supabase waits for the session)
+    const timer = setTimeout(fail, NEW_TIMEOUT_MS);
+    setLoading(true);
+    setError(null);
     getSupabase()
       .from("photos")
-      .select(PUBLIC_PHOTO_COLUMNS)
+      .select(NEW_COLUMNS)
       .eq("is_private", false)
       .order("created_at", { ascending: false })
       .limit(NEW_LIMIT)
+      .abortSignal(abort.signal)
       .then(({ data, error }) => {
         if (!alive) return;
+        if (error) return fail();
+        clearTimeout(timer);
         setLoading(false);
-        if (error) return setError(error.message);
-        setPhotos((data ?? []) as unknown as Photo[]);
-      });
+        setPhotos((data ?? []) as unknown as ListPhoto[]);
+      }, fail);
     return () => {
       alive = false;
+      clearTimeout(timer);
+      abort.abort();
     };
-  }, []);
+  }, [attempt]);
 
   const visible = useMemo(() => photos.filter((p) => !deleted[p.id]), [photos, deleted]);
 
@@ -182,7 +204,12 @@ function NewPhotos({ onClose }: { onClose: () => void }) {
     <Shell title="🆕 New Photos" subtitle={`Latest ${NEW_LIMIT} added to the map`} onClose={onClose}>
       <div className="min-h-0 flex-1 overflow-auto p-2">
         {loading && <p className="px-3 py-6 text-center text-xs text-neutral-400">Loading the latest photos…</p>}
-        {error && <p className="rounded-lg bg-red-950/60 px-3 py-2 text-xs text-red-200">{error}</p>}
+        {error && (
+          <div role="alert" className="flex flex-col items-center gap-2 rounded-lg bg-red-950/60 px-3 py-3 text-center text-xs text-red-200">
+            <p>{error}</p>
+            <button type="button" onClick={() => setAttempt((n) => n + 1)} className="min-h-9 rounded-lg bg-white/15 px-4 font-semibold text-white hover:bg-white/25">Try again</button>
+          </div>
+        )}
         {!loading && !error && !visible.length && <p className="px-3 py-6 text-center text-xs text-neutral-500">No photos yet.</p>}
         <ul className="flex gap-2 md:flex-col md:gap-1">
           {visible.map((p) => (
@@ -193,7 +220,7 @@ function NewPhotos({ onClose }: { onClose: () => void }) {
                 className={`flex w-full flex-col gap-1.5 rounded-xl p-1.5 text-start hover:bg-white/5 md:flex-row md:items-center md:gap-3 ${selectedId === p.id ? "bg-white/10" : ""}`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={p.thumb_url ?? p.photo_url} alt={photoAlt(p)} loading="lazy" className="h-24 w-full rounded-lg bg-neutral-800 object-cover md:h-16 md:w-16 md:shrink-0" />
+                <img src={p.thumb_url ?? p.photo_url} alt={photoAlt(p)} loading="lazy" decoding="async" className="h-24 w-full rounded-lg bg-neutral-800 object-cover md:h-16 md:w-16 md:shrink-0" />
                 <span className="min-w-0 flex-1 space-y-0.5">
                   <span className="block truncate text-xs font-medium" dir="auto">{p.location_name ?? p.title ?? "Untitled"}</span>
                   <span className="flex flex-wrap items-center gap-1 text-[11px] text-neutral-400">

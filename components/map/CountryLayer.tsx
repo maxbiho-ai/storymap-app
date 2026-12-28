@@ -71,7 +71,8 @@ export default function CountryLayer({ counts, visited, pills, active, enabled, 
 
   useEffect(() => {
     const m = map?.getMap();
-    if (!m || !interactive) {
+    // Touch screens fake a mousemove on tap and never a mouseleave: the tooltip stayed stuck on the map, clipped at the edge
+    if (!m || !interactive || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       setHover(null);
       return;
     }

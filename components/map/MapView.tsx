@@ -50,6 +50,8 @@ interface Props {
   route?: [number, number][];
   /** Chronological dashed line through the filtered photos (EXIF time order) */
   timeline?: [number, number][];
+  /** "Show all photos", offered when the view holds no pin */
+  onShowAll: () => void;
 }
 
 function readBounds(e: { target: mapboxgl.Map }): Bounds {
@@ -69,9 +71,25 @@ const POPUP_GAP = 70;
 const BELOW_PIN = 128;
 const CARD_W = 340;
 
+/** Zoom floor (the globe still fills a phone) and pan limits: no drifting off into empty space or the polar caps */
+const MIN_ZOOM = 1;
+const MAX_BOUNDS: [[number, number], [number, number]] = [[-540, -75], [540, 80]];
+
+/** Is at least one pin on screen? The project / unproject round trip rejects pins on the far side of the globe */
+function anyPinInView(m: mapboxgl.Map, pins: Pin[]): boolean {
+  const { clientWidth: w, clientHeight: h } = m.getContainer();
+  return pins.some((p) => {
+    const pt = m.project([p.longitude, p.latitude]);
+    if (pt.x < 0 || pt.y < 0 || pt.x > w || pt.y > h) return false;
+    const back = m.unproject(pt);
+    const dLng = Math.abs(((back.lng - p.longitude + 540) % 360) - 180);
+    return Math.abs(back.lat - p.latitude) < 1 && dLng < 1;
+  });
+}
+
 const lineFc = (coordinates: [number, number][]) => ({ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates } });
 
-export default function MapView({ pins, groups, selected, stack, countryCounts, countryPills, visitedCountries, mapStyle, route, timeline }: Props) {
+export default function MapView({ pins, groups, selected, stack, countryCounts, countryPills, visitedCountries, mapStyle, route, timeline, onShowAll }: Props) {
   const { [MAP_ID]: map } = useMap();
   useMapControlsInset();
   const bounds = useMapStore((s) => s.bounds);
@@ -337,6 +355,26 @@ export default function MapView({ pins, groups, selected, stack, countryCounts, 
     else if (was3d) map.easeTo({ pitch: 0, bearing: 0, duration: 900 });
   }, [mapMode, map]);
 
+  // Panned or flown somewhere with no photos (an empty dark screen): offer the way back
+  const [lost, setLost] = useState(false);
+  const checkLost = useCallback(() => {
+    const m = map?.getMap();
+    if (!m || m.isMoving()) return;
+    setLost(pins.length > 0 && !anyPinInView(m, pins));
+  }, [map, pins]);
+  useEffect(() => {
+    const m = map?.getMap();
+    if (!m) return;
+    checkLost();
+    const hide = () => setLost(false);
+    m.on("movestart", hide);
+    m.on("moveend", checkLost);
+    return () => {
+      m.off("movestart", hide);
+      m.off("moveend", checkLost);
+    };
+  }, [map, checkLost]);
+
   if (!TOKEN) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-neutral-900 p-6 text-center text-sm text-neutral-300">
@@ -418,6 +456,8 @@ export default function MapView({ pins, groups, selected, stack, countryCounts, 
       mapboxAccessToken={TOKEN}
       mapStyle={mapStyle ?? STYLES[mapMode]}
       maxPitch={80}
+      minZoom={MIN_ZOOM}
+      maxBounds={MAX_BOUNDS}
       initialViewState={{ longitude: 34.85, latitude: 31.5, zoom: 2 }}
       style={{ width: "100%", height: "100%" }}
       projection={{ name: "globe" }}
@@ -622,6 +662,17 @@ export default function MapView({ pins, groups, selected, stack, countryCounts, 
       )}
 
       {pickMode && <PickModeBanner onCancel={cancelPick} />}
+
+      {lost && !busy && !selected && (
+        <div className="pointer-events-none absolute inset-x-0 top-[28%] z-10 flex justify-center px-4">
+          <div role="status" className="pointer-events-auto flex flex-col items-center gap-2 rounded-2xl bg-neutral-950/90 px-5 py-3 text-center text-neutral-100 shadow-2xl ring-1 ring-white/15">
+            <p className="text-xs text-neutral-400">No photos in this part of the map</p>
+            <button type="button" onClick={onShowAll} className="min-h-11 rounded-xl bg-amber-300 px-4 text-sm font-semibold text-neutral-900 hover:bg-amber-200">
+              ⤢ Show all photos
+            </button>
+          </div>
+        </div>
+      )}
     </Map>
   );
 }
