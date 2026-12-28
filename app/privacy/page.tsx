@@ -53,7 +53,8 @@ export default function PrivacyPage() {
             <h2 className="mb-2 text-lg font-semibold text-white">Alerts to the operator</h2>
             <p>
               For security and to approve access, basic sign-in details (your name and email address) and any message you write with an upload
-              access request may be sent to the operator&apos;s internal alerts by Telegram or email.
+              access request may be sent to the operator&apos;s internal alerts by Telegram or email. A visit by someone who isn&apos;t signed in may be
+              reported there too: the page, the approximate city and country, and whether it was a phone or a computer.
             </p>
           </section>
 

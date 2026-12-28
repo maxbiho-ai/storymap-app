@@ -1,3 +1,4 @@
+import VisitAlert from "@/components/VisitAlert";
 import "./globals.css";
 
 export const metadata = {
@@ -11,7 +12,7 @@ export const viewport = { width: "device-width", initialScale: 1, viewportFit: "
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" dir="ltr" suppressHydrationWarning>
-      <body className="bg-neutral-950 text-neutral-900 antialiased dark:text-neutral-100">{children}</body>
+      <body className="bg-neutral-950 text-neutral-900 antialiased dark:text-neutral-100">{children}<VisitAlert /></body>
     </html>
   );
 }

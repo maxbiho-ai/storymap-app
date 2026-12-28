@@ -30,5 +30,5 @@ export function useAuth() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  return { user, loading, recovery, endRecovery: () => setRecovery(false), signOut: () => getSupabase().auth.signOut() };
+  return { user, loading, recovery, endRecovery: () => setRecovery(false), signOut: () => getSupabase().auth.signOut({ scope: "local" }) }; // local: other devices stay signed in
 }
