@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { getSupabase } from "@/lib/supabase/client";
+import TrustLine from "./TrustLine";
 
 /** Shown under the search bar when a guest types or presses Enter: one Google button, dismissible */
 export default function SearchSignInPrompt({ onClose }: { onClose: () => void }) {
@@ -34,6 +35,7 @@ export default function SearchSignInPrompt({ onClose }: { onClose: () => void })
         </svg>
         Sign in with Google
       </button>
+      <TrustLine className="mt-2" />
       {error && <p role="alert" className="mt-2 text-xs text-red-300">{error}</p>}
     </div>
   );

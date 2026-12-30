@@ -30,12 +30,15 @@ export function r2PublicUrl(key: string): string {
   return `${serverEnv.r2PublicUrl()}/${key.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-/** One-time address the browser PUTs a file to (it must send the same Content-Type). Valid for 15 minutes. */
-export function r2PresignPut(key: string, contentType = "image/jpeg"): Promise<string> {
+/**
+ * One-time address the browser PUTs a file to. Valid for 15 minutes. Content-Type (and Content-Length, when given)
+ * are part of the signature, so R2 refuses a different type or size. Without signableHeaders only `host` is signed.
+ */
+export function r2PresignPut(key: string, contentType = "image/jpeg", contentLength?: number): Promise<string> {
   return getSignedUrl(
     r2(),
-    new PutObjectCommand({ Bucket: serverEnv.r2Bucket(), Key: key, ContentType: contentType }),
-    { expiresIn: 900 },
+    new PutObjectCommand({ Bucket: serverEnv.r2Bucket(), Key: key, ContentType: contentType, ContentLength: contentLength }),
+    { expiresIn: 900, signableHeaders: new Set(["content-type", "content-length"]) },
   );
 }
 

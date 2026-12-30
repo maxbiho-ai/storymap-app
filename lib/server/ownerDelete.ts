@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "./supabaseAdmin";
 import { r2DeleteAll } from "./r2";
 import { serverEnv } from "./env";
 import { HttpError } from "./externalPins";
+import { isOwnedKey } from "./storageKeys";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -34,7 +35,9 @@ const thumbOf = (key: string) => key.replace(/\.jpe?g$/i, "_thumb.jpg");
 /** All files live in Cloudflare R2. A pin from the Planner also gets its whole pins/<id>/ folder swept. */
 async function removeFiles(row: Row, keys: string[], wholePin: boolean): Promise<void> {
   const prefix = wholePin && row.storage_path?.startsWith(`pins/${row.id}/`) ? `pins/${row.id}/` : undefined;
-  if (keys.length || prefix) await r2DeleteAll(keys, prefix);
+  const owned = keys.filter((k) => isOwnedKey(k, row.user_id, row.id));
+  if (owned.length < keys.length) console.warn("[delete] skipped paths outside the owner's folders", row.id, keys.length - owned.length);
+  if (owned.length || prefix) await r2DeleteAll(owned, prefix);
 }
 
 /**

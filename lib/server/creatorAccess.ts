@@ -43,7 +43,7 @@ export async function requireCreator(req: Request): Promise<{ userId: string } |
     .maybeSingle<{ is_admin: boolean; can_upload: boolean; photo_quota: number | null }>();
   if (!profile) return deny(403, "Profile not found", "forbidden");
   if (profile.is_admin) return { userId };
-  if (!profile.can_upload) return deny(403, "Uploading is invite-only during the beta", "not_creator");
+  if (!profile.can_upload) return deny(403, "Uploading is turned off for this account", "not_creator");
 
   const unlimited = profile.photo_quota == null || profile.photo_quota < 0;
   if (!unlimited) {

@@ -13,8 +13,8 @@ import AuthModal from "@/components/auth/AuthModal";
 import RouteEditor from "@/components/routes/RouteEditor";
 import { useAuth } from "@/hooks/useAuth";
 import { useCreatorAccess } from "@/hooks/useCreatorAccess";
-import { photosLeft, quotaLabel } from "@/lib/beta";
-import InviteGateModal from "@/components/beta/InviteGateModal";
+import { isVip, photosLeft, quotaLabel } from "@/lib/beta";
+import VipModal from "@/components/beta/VipModal";
 import AdminPanel from "@/components/admin/AdminPanel";
 import { getSupabase } from "@/lib/supabase/client";
 import { escapeLike, usePopularTags } from "@/hooks/usePhotoSearch";
@@ -80,7 +80,7 @@ function StoryMap() {
   // Guest clicked "Upload": open the uploader right after login
   const [uploadAfterLogin, setUploadAfterLogin] = useState(false);
   const [profileName, setProfileName] = useState("");
-  // Invite-only beta: who may upload, and the two modals around it
+  // Who may upload (every signed-in user, up to the quota), and the two modals around it
   const { access, loading: accessLoading, refresh: refreshAccess } = useCreatorAccess(user?.id ?? null);
   const [gateOpen, setGateOpen] = useState(false);
   const [adminOpen, setAdminOpen] = useState(false);
@@ -367,7 +367,7 @@ function StoryMap() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, authLoading]);
 
-  // Clicked Upload while signed out: once logged in and the profile is read, open the uploader (or the invite modal)
+  // Clicked Upload while signed out: once logged in and the profile is read, open the uploader (or, if uploading is turned off, the VIP dialog)
   useEffect(() => {
     if (!uploadAfterLogin || !userId || accessLoading) return;
     setUploadAfterLogin(false);
@@ -826,7 +826,7 @@ function StoryMap() {
           <ListsMenu />
           <NotificationsBell onNavigate={onNotification} />
           <HelpButton />
-          <AuthButton user={user} loading={authLoading} onLogin={() => { setUploadAfterLogin(false); setAuthOpen(true); }} onSignOut={signOut} onAdmin={access.isAdmin ? () => setAdminOpen(true) : undefined} />
+          <AuthButton user={user} loading={authLoading} onLogin={() => { setUploadAfterLogin(false); setAuthOpen(true); }} onSignOut={signOut} onAdmin={access.isAdmin ? () => setAdminOpen(true) : undefined} onRequestVip={!accessLoading && !isVip(access) ? () => setGateOpen(true) : undefined} />
         </div>
       </header>
       )}
@@ -858,7 +858,7 @@ function StoryMap() {
             </button>
             )}
             <div className="pointer-events-auto shrink-0">
-              <AuthButton mobile user={user} loading={authLoading} onLogin={() => { setMobilePanel(null); setUploadAfterLogin(false); setAuthOpen(true); }} onSignOut={signOut} onAdmin={access.isAdmin ? () => { setMobilePanel(null); setAdminOpen(true); } : undefined} />
+              <AuthButton mobile user={user} loading={authLoading} onLogin={() => { setMobilePanel(null); setUploadAfterLogin(false); setAuthOpen(true); }} onSignOut={signOut} onAdmin={access.isAdmin ? () => { setMobilePanel(null); setAdminOpen(true); } : undefined} onRequestVip={!accessLoading && !isVip(access) ? () => { setMobilePanel(null); setGateOpen(true); } : undefined} />
             </div>
             <button
               type="button"
@@ -948,7 +948,7 @@ function StoryMap() {
                       )
                     )}
                     <button data-track="upload_click" type="button" onClick={() => { setMobilePanel(null); toggleUpload(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-amber-300 px-4 text-sm font-semibold text-neutral-900">
-                      <span className="text-lg leading-none">+</span> {user && !accessLoading && !canUploadNow ? "Request upload access" : "Upload photos"}
+                      <span className="text-lg leading-none">+</span> Upload photos
                     </button>
                     <button data-track="trip_planner" type="button" onClick={() => { setMobilePanel(null); toggleTrip(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>🧭</span> Plan a Photo Trip
@@ -1016,6 +1016,12 @@ function StoryMap() {
             <h2 className="text-sm font-semibold">Upload photos</h2>
             <button type="button" onClick={() => setUploadOpen(false)} aria-label="Close" className="text-xl leading-none text-neutral-400 hover:text-neutral-700">×</button>
           </div>
+          {photosLeft(access) === 0 && (
+            <p role="status" className="bg-amber-100 px-4 py-2 text-xs text-amber-900">
+              You&apos;ve used all {access.quota} photos of the Free plan.{" "}
+              <button data-track="vip_click" type="button" onClick={() => setGateOpen(true)} className="font-semibold underline">Request VIP</button> for unlimited uploads.
+            </p>
+          )}
           <BatchUploader
             userId={user.id}
             defaultPhotographer={profileName}
@@ -1028,8 +1034,9 @@ function StoryMap() {
           />
         </div>
       )}
-      {gateOpen && user && !canUploadNow && (
-        <InviteGateModal
+      {gateOpen && user && (
+        <VipModal
+          blocked={!accessLoading && !canUploadNow}
           userId={user.id}
           email={user.email ?? ""}
           fullName={profileName || (user.user_metadata?.full_name as string | undefined) || ""}
@@ -1037,7 +1044,7 @@ function StoryMap() {
           onUnlocked={async () => {
             const a = await refreshAccess();
             setGateOpen(false);
-            if (a.canUpload || a.isAdmin) {
+            if (!canUploadNow && (a.canUpload || a.isAdmin)) {
               setTripOpen(false);
               setUploadOpen(true);
             }
@@ -1047,7 +1054,6 @@ function StoryMap() {
       {user && !accessLoading && !uploadOpen && !gateOpen && !tripOpen && !pickMode && !gpsEdit && !selectedId && (
         <WelcomeGuide
           user={user}
-          canUpload={canUploadNow}
           onExplore={() => useMapStore.getState().setDestinationsOpen(true)}
           onPlan={toggleTrip}
           onUpload={toggleUpload}

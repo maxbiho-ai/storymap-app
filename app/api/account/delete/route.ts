@@ -3,6 +3,7 @@ import { getRequestUserId } from "@/lib/server/userAuth";
 import { getSupabaseAdmin } from "@/lib/server/supabaseAdmin";
 import { r2DeleteAll } from "@/lib/server/r2";
 import { serverEnv } from "@/lib/server/env";
+import { isOwnedKey } from "@/lib/server/storageKeys";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,12 +12,22 @@ export const maxDuration = 60;
 const fail = (error: string, status: number) => NextResponse.json({ ok: false, error }, { status });
 
 interface Row {
+  id: string;
   storage_provider: string | null;
   storage_path: string | null;
   storage_keys: string[] | null;
   photo_url: string | null;
   thumb_url: string | null;
   image_urls: string[] | null;
+}
+
+/** A malformed %-escape in a stored URL must not stop the account deletion */
+function safeDecode(s: string): string | null {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -42,16 +53,19 @@ export async function POST(req: Request) {
     for (let from = 0; ; from += 1000) {
       const { data, error } = await db
         .from("photos")
-        .select("storage_provider, storage_path, storage_keys, photo_url, thumb_url, image_urls")
+        .select("id, storage_provider, storage_path, storage_keys, photo_url, thumb_url, image_urls")
         .eq("user_id", userId)
         .order("id")
         .range(from, from + 999);
       if (error) throw new Error(error.message);
       for (const row of (data ?? []) as Row[]) {
         const keys = row.storage_provider === "supabase" ? legacy : r2;
-        for (const k of [row.storage_path, ...(row.storage_keys ?? [])]) if (k) keys.add(k);
+        // The row's paths are user-writable: only files in this user's (or this pin's) folder are removed
+        for (const k of [row.storage_path, ...(row.storage_keys ?? [])]) if (k && isOwnedKey(k, userId, row.id)) keys.add(k);
         for (const url of [row.photo_url, row.thumb_url, ...(row.image_urls ?? [])]) {
-          if (url?.startsWith(`${base}/`)) r2.add(decodeURIComponent(url.slice(base.length + 1).split("?")[0]));
+          if (!url?.startsWith(`${base}/`)) continue;
+          const key = safeDecode(url.slice(base.length + 1).split("?")[0]);
+          if (key && isOwnedKey(key, userId, row.id)) r2.add(key);
         }
       }
       if ((data?.length ?? 0) < 1000) break;

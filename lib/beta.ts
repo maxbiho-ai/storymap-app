@@ -10,14 +10,23 @@ export interface CreatorAccess {
   used: number;
 }
 
-export const NO_ACCESS: CreatorAccess = { isAdmin: false, canUpload: false, quota: 15, used: 0 };
+/** Every signed-in user (keep in sync with migration 022). VIP and admin are unlimited */
+export const REGULAR_PHOTO_QUOTA = 100;
+
+/** Shown wherever VIP is offered */
+export const VIP_LAUNCH_TEXT = "Free for life while in launch — Unlimited uploads.";
+export const VIP_AFTER_LAUNCH_TEXT = "After launch: $19/year, or $24/year for both StoryMap + StoryZoo.";
+
+export const NO_ACCESS: CreatorAccess = { isAdmin: false, canUpload: false, quota: REGULAR_PHOTO_QUOTA, used: 0 };
 export const isUnlimited = (quota: number | null | undefined) => quota == null || quota < 0;
 /** Photos still allowed (Infinity when unlimited, 0 without upload access) */
 export const photosLeft = (a: CreatorAccess) =>
   a.isAdmin || (a.canUpload && isUnlimited(a.quota)) ? Infinity : a.canUpload ? Math.max(0, (a.quota ?? 0) - a.used) : 0;
+/** VIP = upload access with no quota; admins count too */
+export const isVip = (a: CreatorAccess) => a.isAdmin || (a.canUpload && isUnlimited(a.quota));
 export const mayUpload = (a: CreatorAccess) => photosLeft(a) > 0;
 export const quotaLabel = (a: CreatorAccess) =>
-  a.isAdmin || isUnlimited(a.quota) ? `${a.isAdmin ? "Admin" : "Beta Creator"}: Unlimited` : `Beta Creator: ${a.used} / ${a.quota} photos used`;
+  isVip(a) ? `${a.isAdmin ? "Admin" : "VIP"}: Unlimited` : `Free: ${a.used} / ${a.quota} photos used`;
 
 export async function fetchAccess(userId: string): Promise<CreatorAccess> {
   const db = getSupabase();
@@ -48,7 +57,7 @@ export async function pendingRequestDate(userId: string): Promise<string | null>
   return (data?.[0]?.created_at as string | undefined) ?? null;
 }
 
-/** What people are told to expect after asking for upload access */
+/** What people are told to expect after asking for VIP */
 export const ACCESS_REVIEW_TIME = "usually within 3 days";
 
 /** Saves the request, then pings the admin. A failed notification never fails the request. */

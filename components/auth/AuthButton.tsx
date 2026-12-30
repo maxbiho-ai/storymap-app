@@ -11,6 +11,8 @@ interface Props {
   onSignOut: () => void;
   /** Admins only: opens the admin panel */
   onAdmin?: () => void;
+  /** Free accounts only: opens the VIP request */
+  onRequestVip?: () => void;
   /** Phone top bar: a labelled "Sign in" pill, or a round avatar */
   mobile?: boolean;
 }
@@ -29,7 +31,7 @@ export function Avatar({ user, className = "" }: { user: User; className?: strin
 }
 
 /** בסרגל העליון: "התחברות" למשתמש אורח, או עיגול עם האות הראשונה + תפריט התנתקות */
-export default function AuthButton({ user, loading, onLogin, onSignOut, onAdmin, mobile }: Props) {
+export default function AuthButton({ user, loading, onLogin, onSignOut, onAdmin, onRequestVip, mobile }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -94,6 +96,15 @@ export default function AuthButton({ user, loading, onLogin, onSignOut, onAdmin,
               className="w-full px-4 py-2.5 text-start text-amber-300 hover:bg-white/5"
             >
               Admin panel
+            </button>
+          )}
+          {onRequestVip && (
+            <button data-track="vip_click"
+              type="button"
+              onClick={() => { setMenuOpen(false); onRequestVip(); }}
+              className="w-full px-4 py-2.5 text-start font-semibold text-amber-300 hover:bg-white/5"
+            >
+              Request VIP
             </button>
           )}
           {[

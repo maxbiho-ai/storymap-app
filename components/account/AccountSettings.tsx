@@ -9,7 +9,8 @@ import SiteFooter from "@/components/site/SiteFooter";
 import { useAuth } from "@/hooks/useAuth";
 import { useCreatorAccess } from "@/hooks/useCreatorAccess";
 import { forgetGpsPrivacy } from "@/hooks/useGpsPrivacy";
-import { isUnlimited, type CreatorAccess } from "@/lib/beta";
+import { VIP_LAUNCH_TEXT, isVip, type CreatorAccess } from "@/lib/beta";
+import VipModal from "@/components/beta/VipModal";
 import { GPS_OPTIONS, type GpsPrivacy } from "@/lib/gpsPrivacy";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -52,7 +53,7 @@ export default function AccountSettings() {
         ) : (
           <div className="mt-6 space-y-5">
             <Profile user={user} />
-            <Plan access={access} loading={accessLoading} />
+            <Plan access={access} loading={accessLoading} user={user} />
             <Privacy userId={user.id} />
             <Password user={user} />
             <DeleteAccount isAdmin={access.isAdmin} />
@@ -123,22 +124,39 @@ function Profile({ user }: { user: User }) {
   );
 }
 
-function Plan({ access, loading }: { access: CreatorAccess; loading: boolean }) {
+function Plan({ access, loading, user }: { access: CreatorAccess; loading: boolean; user: User }) {
+  const [vipOpen, setVipOpen] = useState(false);
   if (loading) return <Card id="plan" title="Plan & AI credits"><p className="text-sm text-neutral-500">Loading…</p></Card>;
-  const plan = access.isAdmin ? "Admin" : access.canUpload ? "Beta Creator" : "Explorer";
-  const unlimited = access.isAdmin || (access.canUpload && isUnlimited(access.quota));
+  const unlimited = isVip(access);
+  const plan = access.isAdmin ? "Admin" : unlimited ? "VIP" : "Free";
   const uploads = unlimited
     ? `Unlimited (${access.used.toLocaleString()} uploaded)`
     : access.canUpload
       ? `${access.used} of ${access.quota} used · ${Math.max(0, (access.quota ?? 0) - access.used)} left`
-      : "Not enabled yet. To request access, press Upload on the map (on a phone: the menu at the top right).";
+      : "Turned off for this account";
   return (
     <Card id="plan" title="Plan & AI credits">
       <dl className="space-y-2 text-sm">
-        <div className="flex justify-between gap-4"><dt className="text-neutral-400">Current plan</dt><dd className="font-semibold text-white">{plan} · free during beta</dd></div>
+        <div className="flex justify-between gap-4"><dt className="text-neutral-400">Current plan</dt><dd className="font-semibold text-white">{plan} · free during launch</dd></div>
         <div className="flex justify-between gap-4"><dt className="text-neutral-400">Photo uploads</dt><dd className="text-right">{uploads}</dd></div>
         <div className="flex justify-between gap-4"><dt className="text-neutral-400">AI credits</dt><dd><AiBadge note="no limit yet" /></dd></div>
       </dl>
+      {!unlimited && (
+        <div className="mt-4">
+          <button data-track="vip_click" type="button" onClick={() => setVipOpen(true)} className="rounded-lg bg-amber-300 px-4 py-2 text-sm font-semibold text-neutral-900 hover:bg-amber-200">Request VIP</button>
+          <p className="mt-1.5 text-xs text-neutral-400">{VIP_LAUNCH_TEXT}</p>
+        </div>
+      )}
+      {vipOpen && (
+        <VipModal
+          userId={user.id}
+          email={user.email ?? ""}
+          fullName={(user.user_metadata?.full_name as string | undefined) ?? ""}
+          blocked={!access.canUpload}
+          onClose={() => setVipOpen(false)}
+          onUnlocked={() => window.location.reload()}
+        />
+      )}
       <p className="mt-3 text-xs text-neutral-500">
         AI search, the trip assistant and itinerary import are not metered during the beta (itinerary import is limited to 8 runs in 10 minutes). We will announce credit costs before anything is charged.
       </p>

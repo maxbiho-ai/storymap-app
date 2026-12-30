@@ -4,6 +4,7 @@ import sharp from "sharp";
 import exifr from "exifr";
 import { getSupabaseAdmin } from "./supabaseAdmin";
 import { r2Put, r2PublicUrl, r2DeleteAll } from "./r2";
+import { isOwnedKey } from "./storageKeys";
 import { serverEnv } from "./env";
 import { resolveTakenAt, timezoneAt } from "@/lib/time";
 import { aiEnrich, splitStoryHashtags } from "./ai";
@@ -407,7 +408,7 @@ export async function deleteExternalPin(pinId: string | null): Promise<void> {
 
   const { data: pin, error } = await db
     .from("photos")
-    .select("id, storage_keys")
+    .select("id, user_id, storage_keys")
     .eq("id", pinId)
     .eq("source", EXTERNAL_SOURCE)
     .maybeSingle();
@@ -415,7 +416,8 @@ export async function deleteExternalPin(pinId: string | null): Promise<void> {
   if (!pin) throw new HttpError(404, "Pin not found");
 
   // קודם הקבצים, אחר כך השורה: אם R2 נכשל, הסיכה נשארת ואפשר לנסות שוב
-  await r2DeleteAll((pin.storage_keys as string[]) ?? [], `pins/${pinId}/`);
+  const keys = ((pin.storage_keys as string[]) ?? []).filter((k) => isOwnedKey(k, pin.user_id as string, pin.id as string));
+  await r2DeleteAll(keys, `pins/${pinId}/`);
 
   const { error: delErr } = await db.from("photos").delete().eq("id", pinId);
   if (delErr) throw new HttpError(500, `Database delete failed: ${delErr.message}`);

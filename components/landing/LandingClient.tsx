@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { getSupabase } from "@/lib/supabase/client";
+import TrustLine from "@/components/auth/TrustLine";
 
 const GoogleLogo = () => (
   <svg viewBox="0 0 48 48" className="h-5 w-5 shrink-0" aria-hidden>
@@ -66,61 +66,43 @@ export function GoogleCta({ className = "" }: { className?: string }) {
   );
 }
 
-type Billing = "monthly" | "annual";
-
 interface Tier {
-  id: "explorer" | "pro" | "creator";
+  id: "free" | "vip" | "bundle";
   name: string;
   tagline: string;
-  monthly: number;
-  annual: number;
+  price: string;
   popular?: boolean;
   features: string[];
 }
 
 const TIERS: Tier[] = [
   {
-    id: "explorer",
-    name: "Explorer",
-    tagline: "Free forever",
-    monthly: 0,
-    annual: 0,
+    id: "free",
+    name: "Free",
+    tagline: "Included for every signed-in user",
+    price: "",
     features: [
+      "100 photos, no approval and no invite code",
       "Browse the whole map, search and StoryBook",
       "Trip Planner with sunrise / sunset times",
-      "Photo uploads for approved beta creators (quota set on approval)",
       "2 km Nearby Photo Walk",
       "Google Maps export",
     ],
   },
   {
-    id: "pro",
-    name: "Pro Photographer",
-    tagline: "For the serious light-chaser",
-    monthly: 2,
-    annual: 15,
+    id: "vip",
+    name: "VIP · StoryMap",
+    tagline: "Free for life during launch",
+    price: "$19/year after launch",
     popular: true,
-    features: [
-      "Up to 5,000 photos in 4K",
-      "300 AI photo analyses / month",
-      "AI natural-language search",
-      "Field-verified Ready Routes (coming soon)",
-      "GPX & Excel route exports",
-      "Watermark-free 4K Collage Studio",
-    ],
+    features: ["Unlimited uploads on StoryMap", "Everything in Free", "Reviewed by hand: request it from your account menu"],
   },
   {
-    id: "creator",
-    name: "Creator & Guide",
-    tagline: "Publish and grow an audience",
-    monthly: 4,
-    annual: 30,
-    features: [
-      "Unlimited photos",
-      "1,500 AI analyses / month",
-      "Publish custom branded Ready Routes (?route=<slug>)",
-      "Everything in Pro Photographer",
-    ],
+    id: "bundle",
+    name: "VIP Bundle · StoryMap + StoryZoo",
+    tagline: "Free for life during launch",
+    price: "$24/year after launch",
+    features: ["Unlimited uploads on both sites", "Everything in VIP", "Request VIP on each site"],
   },
 ];
 
@@ -130,123 +112,43 @@ const Check = () => (
   </svg>
 );
 
-/** 3-tier pricing with a monthly / annual (37% off) toggle; paid tiers open the free-beta modal */
+/** Free, VIP (this site) and the VIP Bundle. Nothing is charged during launch */
 export function Pricing() {
-  const [billing, setBilling] = useState<Billing>("annual");
-  const [betaTier, setBetaTier] = useState<Tier | null>(null);
-  const { user, busy, go } = useGoogle();
+  const { user, busy, error, go } = useGoogle();
 
   return (
     <>
-      <div className="flex justify-center">
-        <div role="radiogroup" aria-label="Billing period" className="inline-flex rounded-full border border-white/10 bg-white/5 p-1 text-sm">
-          {(["monthly", "annual"] as const).map((b) => (
-            <button
-              key={b}
+      <div className="grid gap-5 lg:grid-cols-3">
+        {TIERS.map((t) => (
+          <article
+            key={t.id}
+            className={`relative flex flex-col rounded-3xl border p-6 ${t.popular ? "border-amber-300/70 bg-gradient-to-b from-amber-300/[0.09] to-white/[0.02] shadow-2xl shadow-amber-300/10 lg:-mt-3 lg:mb-3" : "border-white/10 bg-white/[0.03]"}`}
+          >
+            <h3 className="text-lg font-semibold text-white">{t.name}</h3>
+            <p className="text-sm text-neutral-400">{t.tagline}</p>
+            <div className="mt-5">
+              <span className="text-4xl font-bold tracking-tight text-white">$0</span>
+            </div>
+            <p className="mt-1 h-5 text-xs text-neutral-500">{t.price}</p>
+            <ul className="mt-5 flex-1 space-y-2.5 text-sm text-neutral-200">
+              {t.features.map((f) => (
+                <li key={f} className="flex gap-2.5"><Check />{f}</li>
+              ))}
+            </ul>
+            <button data-track="signin_click"
               type="button"
-              role="radio"
-              aria-checked={billing === b}
-              onClick={() => setBilling(b)}
-              className={`rounded-full px-4 py-1.5 font-semibold transition ${billing === b ? "bg-white text-neutral-950" : "text-neutral-300 hover:text-white"}`}
+              disabled={busy}
+              onClick={() => void go()}
+              className={`mt-6 min-h-11 rounded-xl px-4 text-sm font-semibold transition disabled:opacity-60 ${t.popular ? "bg-amber-300 text-neutral-950 hover:bg-amber-200" : "bg-white/10 text-white hover:bg-white/20"}`}
             >
-              {b === "monthly" ? "Monthly" : "Annual"}
-              {b === "annual" && <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${billing === b ? "bg-emerald-500 text-white" : "bg-emerald-400/20 text-emerald-300"}`}>−37%</span>}
+              {user ? "Open your map" : "Start free with Google"}
             </button>
-          ))}
-        </div>
+          </article>
+        ))}
       </div>
-
-      <div className="mt-10 grid gap-5 lg:grid-cols-3">
-        {TIERS.map((t) => {
-          const free = t.monthly === 0;
-          const price = billing === "monthly" ? t.monthly : t.annual;
-          return (
-            <article
-              key={t.id}
-              className={`relative flex flex-col rounded-3xl border p-6 ${t.popular ? "border-amber-300/70 bg-gradient-to-b from-amber-300/[0.09] to-white/[0.02] shadow-2xl shadow-amber-300/10 lg:-mt-3 lg:mb-3" : "border-white/10 bg-white/[0.03]"}`}
-            >
-              {t.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-amber-300 px-3 py-1 text-xs font-bold text-neutral-950">Most Popular</span>}
-              <h3 className="text-lg font-semibold text-white">{t.name}</h3>
-              <p className="text-sm text-neutral-400">{t.tagline}</p>
-              <div className="mt-5 flex items-baseline gap-1.5">
-                <span className="text-4xl font-bold tracking-tight text-white">${price}</span>
-                <span className="text-sm text-neutral-400">{free ? "forever" : billing === "monthly" ? "/ month" : "/ year"}</span>
-              </div>
-              <p className="mt-1 h-5 text-xs text-neutral-500">
-                {!free && billing === "annual" && <>≈ ${(t.annual / 12).toFixed(2)} / month · save ${t.monthly * 12 - t.annual} a year</>}
-                {!free && billing === "monthly" && <>or ${t.annual} / year with annual billing</>}
-              </p>
-              {!free && (
-                <p className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
-                  <span aria-hidden>●</span> Free during Beta
-                </p>
-              )}
-              <ul className="mt-5 flex-1 space-y-2.5 text-sm text-neutral-200">
-                {t.features.map((f) => (
-                  <li key={f} className="flex gap-2.5"><Check />{f}</li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => (free ? void go() : setBetaTier(t))}
-                className={`mt-6 min-h-11 rounded-xl px-4 text-sm font-semibold transition disabled:opacity-60 ${t.popular ? "bg-amber-300 text-neutral-950 hover:bg-amber-200" : "bg-white/10 text-white hover:bg-white/20"}`}
-              >
-                {free ? (user ? "Open your map" : "Start free with Google") : `Join the Beta: ${t.name}`}
-              </button>
-            </article>
-          );
-        })}
-      </div>
-      <p className="mt-6 text-center text-xs text-neutral-500">Planned prices in USD. During the beta nothing is charged. Uploading needs approval: sign in, then press Upload to request access.</p>
-
-      {betaTier && <BetaModal tier={betaTier} billing={billing} onClose={() => setBetaTier(null)} />}
+      {error && <p role="alert" className="mt-3 text-center text-sm text-red-300">{error}</p>}
+      {!user && <TrustLine className="mt-5" />}
+      <p className="mt-6 text-center text-xs text-neutral-500">Prices in USD. Nothing is charged during launch. To get VIP, sign in and choose Request VIP in the account menu.</p>
     </>
-  );
-}
-
-function BetaModal({ tier, billing, onClose }: { tier: Tier; billing: Billing; onClose: () => void }) {
-  const { user, busy, error, go } = useGoogle();
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  return createPortal(
-    <div role="dialog" aria-modal="true" aria-labelledby="beta-title" className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 backdrop-blur-sm sm:items-center" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-neutral-950 p-6 text-neutral-100 shadow-2xl">
-        <div className="flex items-start justify-between">
-          <p className="text-xs font-black tracking-[0.25em] text-white">STORY<span className="text-amber-300">MAP</span></p>
-          <button type="button" onClick={onClose} aria-label="Close" className="-mt-1 text-2xl leading-none text-neutral-500 hover:text-white">×</button>
-        </div>
-        <h2 id="beta-title" className="mt-4 text-xl font-semibold text-white">Join Early Access / Beta</h2>
-        <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-200">
-          <span aria-hidden>✓</span> Free during Beta: no card
-        </p>
-        <p className="mt-4 text-sm leading-relaxed text-neutral-300">
-          <strong className="text-white">{tier.name}</strong> will be ${billing === "monthly" ? `${tier.monthly} / month` : `${tier.annual} / year`} after launch. While StoryMap is in beta
-          there&apos;s no payment and no card. Sign in to use the map and planner right away; to upload photos, press Upload and request access (reviewed by hand, usually within a few days). Invite codes unlock instantly.
-        </p>
-        <ul className="mt-4 space-y-1.5 text-sm text-neutral-300">
-          {tier.features.slice(0, 4).map((f) => (
-            <li key={f} className="flex gap-2"><Check />{f}</li>
-          ))}
-        </ul>
-        <button data-track="signin_click"
-          type="button"
-          onClick={() => void go()}
-          disabled={busy}
-          className="mt-6 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl bg-white px-4 text-sm font-semibold text-neutral-950 transition hover:bg-neutral-200 disabled:opacity-60"
-        >
-          {user ? "You're signed in: open the map →" : (<><GoogleLogo /> {busy ? "Opening Google…" : "Continue with Google"}</>)}
-        </button>
-        {error && <p role="alert" className="mt-2 text-sm text-red-300">{error}</p>}
-        <p className="mt-4 text-center text-[11px] text-neutral-500">
-          By continuing you agree to our <a href="/terms" className="underline-offset-2 hover:text-neutral-300 hover:underline">Terms</a> and <a href="/privacy" className="underline-offset-2 hover:text-neutral-300 hover:underline">Privacy Policy</a>. We only receive your email and basic profile.
-        </p>
-      </div>
-    </div>,
-    document.body,
   );
 }

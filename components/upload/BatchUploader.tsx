@@ -18,7 +18,7 @@ interface Props {
   onUploaded: (photos: Photo[]) => void;
   /** Batch cleared (cancel / all uploaded): remove the picked marker from the map */
   onReset?: () => void;
-  /** Beta quota: photos still allowed (omit = no limit) and the "X / 15 used" label */
+  /** Beta quota: photos still allowed (omit = no limit) and the "X / 100 used" label */
   maxPhotos?: number;
   quotaText?: string;
 }

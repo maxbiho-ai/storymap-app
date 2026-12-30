@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { getSupabase } from "@/lib/supabase/client";
+import TrustLine from "./TrustLine";
 
 type Mode = "login" | "signup" | "forgot" | "recovery";
 
@@ -159,6 +160,7 @@ export default function AuthModal({ open, onClose, initialMode = "login", recove
               <button data-track="signin_click" type="button" disabled={busy} onClick={() => void oauth("google")} className={social}>
                 <GoogleLogo /> Continue with Google
               </button>
+              <TrustLine />
             </div>
             <div className="my-4 flex items-center gap-3 text-[11px] uppercase tracking-wide text-neutral-500">
               <span className="h-px flex-1 bg-white/10" /> or with email <span className="h-px flex-1 bg-white/10" />
@@ -252,10 +254,8 @@ export default function AuthModal({ open, onClose, initialMode = "login", recove
           )}
         </form>
 
-        <p className="mt-5 flex justify-center gap-3 text-center text-[11px] text-neutral-500">
+        <p className="mt-5 text-center text-[11px] text-neutral-500">
           <a href="/landing" className="underline-offset-2 hover:text-neutral-300 hover:underline">Features &amp; Pricing</a>
-          <span aria-hidden>·</span>
-          <a href="/privacy" target="_blank" rel="noopener" className="underline-offset-2 hover:text-neutral-300 hover:underline">Privacy Policy</a>
         </p>
       </div>
     </div>

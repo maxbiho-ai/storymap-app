@@ -9,14 +9,13 @@ const NEW_FOR_MS = 30 * 86_400_000;
 
 interface Props {
   user: User;
-  canUpload: boolean;
   onExplore: () => void;
   onPlan: () => void;
   onUpload: () => void;
 }
 
 /** First steps for a new account: dismissible, remembered per user in this browser */
-export default function WelcomeGuide({ user, canUpload, onExplore, onPlan, onUpload }: Props) {
+export default function WelcomeGuide({ user, onExplore, onPlan, onUpload }: Props) {
   const [show, setShow] = useState(false);
   const [done, setDone] = useState<string[]>([]);
 
@@ -46,8 +45,8 @@ export default function WelcomeGuide({ user, canUpload, onExplore, onPlan, onUpl
     { id: "plan", title: "Plan a photo day", text: "Add stops and see sunrise and sunset times.", run: onPlan },
     {
       id: "upload",
-      title: canUpload ? "Upload your first photos" : "Request upload access",
-      text: canUpload ? "They pin themselves from the camera's GPS." : "Tap here, or later use the menu at the top.",
+      title: "Upload your first photos",
+      text: "They pin themselves from the camera's GPS.",
       run: onUpload,
     },
   ];

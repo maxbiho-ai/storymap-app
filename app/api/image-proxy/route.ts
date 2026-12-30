@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 export const runtime = "nodejs";
 
 const MAX_BYTES = 6 * 1024 * 1024;
+/** Raster photos only: SVG (and anything else a browser could run) must never be served from our origin */
+const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 /** StoryMap's own image hosts only (Supabase Storage, R2 public bucket, EXTERNAL_IMAGE_HOSTS): never an open proxy */
 function allowedHosts(): Set<string> {
@@ -37,8 +39,8 @@ export async function GET(req: Request) {
   }
   const res = await fetch(target, { redirect: "error" }).catch(() => null);
   if (!res || !res.ok) return NextResponse.json({ error: "Upstream failed" }, { status: 502 });
-  const type = res.headers.get("content-type") ?? "";
-  if (!type.startsWith("image/")) return NextResponse.json({ error: "Not an image" }, { status: 415 });
+  const type = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (!ALLOWED_TYPES.has(type)) return NextResponse.json({ error: "Not an allowed image type" }, { status: 415 });
   const buf = await res.arrayBuffer();
   if (buf.byteLength > MAX_BYTES) return NextResponse.json({ error: "Image too large" }, { status: 413 });
   return new NextResponse(buf, {

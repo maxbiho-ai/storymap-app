@@ -24,9 +24,9 @@ async function post<T>(url: string, body: unknown): Promise<T> {
 /** Upload slots for a new photo (main + thumbnail) in Cloudflare R2 */
 export const signPhotoUpload = () => post<{ id: string; main: R2Slot; thumb: R2Slot }>("/api/storage/sign", { kind: "photo" });
 /** Upload slot for a collage image in Cloudflare R2 */
-export const signCollageUpload = () => post<R2Slot>("/api/storage/sign", { kind: "collage" });
+export const signCollageUpload = (file: Blob) => post<R2Slot>("/api/storage/sign", { kind: "collage", contentType: file.type, size: file.size });
 
-/** PUT a JPEG straight to R2 (the presigned address was made for Content-Type image/jpeg) */
+/** PUT a JPEG straight to R2 (the presigned address is signed for Content-Type image/jpeg) */
 export async function putToR2(slot: R2Slot, file: Blob): Promise<void> {
   const res = await fetch(slot.uploadUrl, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: file });
   if (!res.ok) throw new Error(`Upload failed (${res.status})`);

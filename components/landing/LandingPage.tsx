@@ -139,7 +139,7 @@ export default function LandingPage() {
               Sign in / Join Beta
             </Link>
             </div>
-            <p className="mt-4 text-xs text-neutral-500">Browsing is free, no account needed. Uploading your own photos is by approval during the beta. No card, ever, during beta.</p>
+            <p className="mt-4 text-xs text-neutral-500">Browsing is free, no account needed. Sign in and upload up to 100 photos free. No card during launch.</p>
           </div>
 
           <div className="relative">
@@ -203,8 +203,8 @@ export default function LandingPage() {
         <div className={section}>
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-amber-300">Pricing</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">Start free. Upgrade when your archive grows.</h2>
-            <p className="mt-4 text-neutral-400">Pay yearly and save 37%. Every paid plan is free while StoryMap is in beta.</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">Start free. Go VIP when your archive grows.</h2>
+            <p className="mt-4 text-neutral-400">100 photos for every account. VIP is free for life if you join during launch.</p>
           </div>
           <div className="mt-10">
             <Pricing />
@@ -215,7 +215,7 @@ export default function LandingPage() {
       {/* Final CTA */}
       <section className={`${section} py-20 text-center`}>
         <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Put your best light on the map</h2>
-        <p className="mx-auto mt-4 max-w-xl text-neutral-400">Browse the map right away. Want your own photos on it? Sign in and request upload access: every request is reviewed by hand.</p>
+        <p className="mx-auto mt-4 max-w-xl text-neutral-400">Browse the map right away. Want your own photos on it? Sign in and upload up to 100 right away.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link data-track="map_open" href="/map" className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-amber-300 px-6 text-base font-semibold text-neutral-950 shadow-lg shadow-amber-300/20 transition hover:bg-amber-200">
               <span aria-hidden>🗺️</span> Explore the Live Map

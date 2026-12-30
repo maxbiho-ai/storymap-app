@@ -2,22 +2,24 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { ACCESS_REVIEW_TIME, pendingRequestDate, redeemInviteCode, submitAccessRequest } from "@/lib/beta";
+import { ACCESS_REVIEW_TIME, REGULAR_PHOTO_QUOTA, VIP_AFTER_LAUNCH_TEXT, VIP_LAUNCH_TEXT, pendingRequestDate, redeemInviteCode, submitAccessRequest } from "@/lib/beta";
 
 interface Props {
   userId: string;
   email: string;
   fullName: string;
+  /** An admin turned uploading off for this account */
+  blocked?: boolean;
   onClose: () => void;
-  /** Code redeemed: access is on, open the uploader */
+  /** Code redeemed: re-read the access */
   onUnlocked: () => void;
 }
 
 const field =
   "w-full rounded-lg border border-white/10 bg-neutral-900 px-3 py-2 text-sm text-neutral-100 outline-none placeholder:text-neutral-500 focus:border-amber-300/70";
 
-/** Shown to a signed-in user without upload access: redeem an invite code, or request creator access */
-export default function InviteGateModal({ userId, email, fullName, onClose, onUnlocked }: Props) {
+/** "Request VIP" (unlimited uploads), or redeem an invite code */
+export default function VipModal({ userId, email, fullName, blocked, onClose, onUnlocked }: Props) {
   const [code, setCode] = useState("");
   const [codeBusy, setCodeBusy] = useState(false);
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -70,12 +72,15 @@ export default function InviteGateModal({ userId, email, fullName, onClose, onUn
 
   return createPortal(
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-labelledby="beta-title" className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-neutral-950 p-5 text-neutral-100 shadow-2xl ring-1 ring-white/10">
+      <div role="dialog" aria-modal="true" aria-labelledby="vip-title" className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-neutral-950 p-5 text-neutral-100 shadow-2xl ring-1 ring-white/10">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-300">Invite-only beta</p>
-            <h2 id="beta-title" className="text-lg font-semibold">Uploading is by approval during the beta</h2>
-            <p className="mt-1 text-xs text-neutral-400">Browsing the map, filtering and trip planning are free for everyone. To put your own photos on the map, ask for upload access below, or redeem an invite code.</p>
+            <h2 id="vip-title" className="text-lg font-semibold">Request VIP</h2>
+            <p className="mt-1 text-sm font-semibold text-amber-200">{VIP_LAUNCH_TEXT}</p>
+            <p className="mt-1 text-xs text-neutral-400">{VIP_AFTER_LAUNCH_TEXT}</p>
+            <p className="mt-1 text-xs text-neutral-400">
+              {blocked ? "Uploading is currently turned off for your account. Send a request to have it reviewed." : `Every account includes ${REGULAR_PHOTO_QUOTA} photos.`}
+            </p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="text-2xl leading-none text-neutral-500 hover:text-white">×</button>
         </div>
@@ -84,13 +89,12 @@ export default function InviteGateModal({ userId, email, fullName, onClose, onUn
           <div role="status" className="space-y-1 rounded-xl bg-emerald-400/10 px-3 py-3 text-sm text-emerald-200">
             <p className="font-semibold">✓ Request received · waiting for review</p>
             <p className="text-xs">
-              Sent {new Date(sent).toLocaleDateString("en-GB", { day: "numeric", month: "long" })} for {email}. We review every request by hand, {ACCESS_REVIEW_TIME}. Once approved, press Upload again.
+              Sent {new Date(sent).toLocaleDateString("en-GB", { day: "numeric", month: "long" })} for {email}. We review every request by hand, {ACCESS_REVIEW_TIME}.
             </p>
           </div>
         ) : (
           <form onSubmit={request} className="space-y-2">
-            <p className="text-sm font-semibold">Request upload access</p>
-            <p className="text-xs text-neutral-400">Free during beta. Reviewed by hand, {ACCESS_REVIEW_TIME}.</p>
+            <p className="text-xs text-neutral-400">Reviewed by hand, {ACCESS_REVIEW_TIME}.</p>
             <input value={email} readOnly aria-label="Email" className={`${field} opacity-70`} />
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Name" maxLength={80} className={field} />
             <textarea
@@ -103,8 +107,8 @@ export default function InviteGateModal({ userId, email, fullName, onClose, onUn
               className={`${field} resize-none`}
             />
             {reqError && <p className="text-xs text-red-300">{reqError}</p>}
-            <button type="submit" disabled={reqBusy} className="w-full min-h-11 rounded-lg bg-amber-300 px-4 py-2 text-sm font-semibold text-neutral-900 hover:bg-amber-200 disabled:opacity-40">
-              {reqBusy ? "Sending…" : "Request Upload Access"}
+            <button data-track="vip_click" type="submit" disabled={reqBusy} className="w-full min-h-11 rounded-lg bg-amber-300 px-4 py-2 text-sm font-semibold text-neutral-900 hover:bg-amber-200 disabled:opacity-40">
+              {reqBusy ? "Sending…" : "Request VIP"}
             </button>
           </form>
         )}

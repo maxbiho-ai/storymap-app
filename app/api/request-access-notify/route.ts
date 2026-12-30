@@ -21,7 +21,7 @@ async function withTimeout(url: string, init: RequestInit): Promise<Response> {
 
 /**
  * POST /api/request-access-notify  (Authorization: Bearer <supabase access token>)
- * Tells the admin about the caller's pending access request: email through Resend (RESEND_API_KEY + ADMIN_EMAIL)
+ * Tells the admin about the caller's pending VIP request: email through Resend (RESEND_API_KEY + ADMIN_EMAIL)
  * and/or Telegram (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID). The text comes from the caller's own request row in the
  * database, never from the request body, and each request notifies once, so this endpoint cannot be used to spam.
  * Notification failures never fail the call: the request itself is already saved.
@@ -61,9 +61,9 @@ export async function POST(req: Request) {
         body: JSON.stringify({
           from: process.env.RESEND_FROM || "StoryMap <onboarding@resend.dev>",
           to: [adminEmail],
-          subject: `StoryMap: creator access request from ${name}`,
-          html: `<p><b>${esc(name)}</b> (${esc(row.email)}) asked for creator access.</p><p>${esc(msg).replace(/\n/g, "<br>")}</p><p><a href="${esc(site)}">Open StoryMap → Admin Panel</a></p>`,
-          text: `${name} (${row.email}) asked for creator access.\n\n${msg}\n\n${site}`,
+          subject: `StoryMap: VIP request from ${name}`,
+          html: `<p><b>${esc(name)}</b> (${esc(row.email)}) asked for VIP (unlimited uploads).</p><p>${esc(msg).replace(/\n/g, "<br>")}</p><p><a href="${esc(site)}">Open StoryMap → Admin Panel</a></p>`,
+          text: `${name} (${row.email}) asked for VIP (unlimited uploads).\n\n${msg}\n\n${site}`,
         }),
       }).then((r) => (r.ok ? "email" : Promise.reject(new Error(`Resend ${r.status}`)))),
     );
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
   // Telegram follows the Admin panel setting (and is sent if the setting cannot be read)
   if (telegramConfigured()) {
     const { data: on } = await u.client.rpc("whatsapp_request_alerts_on");
-    if (on !== false) tasks.push(sendAdminTelegram(`StoryMap: new access request — ${alertWho(auth.user.email ?? row.email, row.full_name)}`).then(() => "telegram"));
+    if (on !== false) tasks.push(sendAdminTelegram(`StoryMap: new VIP request — ${alertWho(auth.user.email ?? row.email, row.full_name)}`).then(() => "telegram"));
   }
 
   const results = await Promise.allSettled(tasks);

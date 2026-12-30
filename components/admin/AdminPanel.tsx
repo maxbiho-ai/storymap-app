@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { getSupabase } from "@/lib/supabase/client";
-import { isUnlimited } from "@/lib/beta";
+import { REGULAR_PHOTO_QUOTA, isUnlimited } from "@/lib/beta";
 import AlertSettings from "./AlertSettings";
 
 interface AccessRequest { id: string; user_id: string; email: string; full_name: string | null; message: string | null; created_at: string }
@@ -86,7 +86,8 @@ export default function AdminPanel({ onClose }: { onClose: () => void }) {
     setBusy(null);
   };
 
-  const approve = (id: string, quota: number) => act(`req-${id}`, () => db.rpc("admin_approve_request", { p_id: id, p_quota: quota }));
+  // A NULL quota is unlimited: that is VIP
+  const approve = (id: string) => act(`req-${id}`, () => db.rpc("admin_approve_request", { p_id: id, p_quota: null }));
   const dismiss = (id: string) => act(`req-${id}`, () => db.from("access_requests").update({ status: "dismissed" }).eq("id", id));
 
   const [quotaDraft, setQuotaDraft] = useState<Record<string, string>>({});
@@ -98,8 +99,8 @@ export default function AdminPanel({ onClose }: { onClose: () => void }) {
   const toggleUpload = (c: Creator) => act(`cr-${c.id}`, () => db.from("profiles").update({ can_upload: !c.can_upload }).eq("id", c.id));
 
   const [code, setCode] = useState(newCode);
-  const [codeQuota, setCodeQuota] = useState("15");
-  const [codeUnlimited, setCodeUnlimited] = useState(false);
+  const [codeQuota, setCodeQuota] = useState(String(REGULAR_PHOTO_QUOTA));
+  const [codeUnlimited, setCodeUnlimited] = useState(true);
   const [codeUses, setCodeUses] = useState("10");
   const createCode = (e: FormEvent) => {
     e.preventDefault();
@@ -131,7 +132,7 @@ export default function AdminPanel({ onClose }: { onClose: () => void }) {
 
         <AlertSettings />
 
-        <Section title="Pending access requests" count={requests.length}>
+        <Section title="Pending VIP requests" count={requests.length}>
           {!requests.length && !loading && <p className="text-xs text-neutral-500">No pending requests.</p>}
           {requests.map((r) => (
             <div key={r.id} className="rounded-xl bg-white/5 p-3 text-xs">
@@ -139,8 +140,7 @@ export default function AdminPanel({ onClose }: { onClose: () => void }) {
               {r.message && <p className="mt-1 whitespace-pre-line text-neutral-300">{r.message}</p>}
               <p className="mt-1 text-[10px] text-neutral-500">{new Date(r.created_at).toLocaleString()}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                <button type="button" disabled={busy === `req-${r.id}`} onClick={() => approve(r.id, 15)} className={`${btn} bg-amber-300 text-neutral-900 hover:bg-amber-200`}>Approve (15)</button>
-                <button type="button" disabled={busy === `req-${r.id}`} onClick={() => approve(r.id, 100)} className={`${btn} bg-sky-300 text-neutral-900 hover:bg-sky-200`}>Approve VIP (100)</button>
+                <button type="button" disabled={busy === `req-${r.id}`} onClick={() => approve(r.id)} className={`${btn} bg-amber-300 text-neutral-900 hover:bg-amber-200`}>Approve VIP (Unlimited)</button>
                 <button type="button" disabled={busy === `req-${r.id}`} onClick={() => dismiss(r.id)} className={`${btn} bg-white/10 hover:bg-white/15`}>Dismiss</button>
               </div>
             </div>
@@ -163,7 +163,7 @@ export default function AdminPanel({ onClose }: { onClose: () => void }) {
           ))}
         </Section>
 
-        <Section title="Beta creators & quotas" count={creators.filter((c) => c.can_upload).length}>
+        <Section title="Users & quotas" count={creators.filter((c) => c.can_upload).length}>
           <div className="overflow-x-auto rounded-xl bg-white/5">
             <table className="w-full min-w-[34rem] text-left text-xs">
               <thead className="text-[10px] uppercase tracking-wide text-neutral-500">
@@ -200,7 +200,7 @@ export default function AdminPanel({ onClose }: { onClose: () => void }) {
                             />
                             <button type="button" disabled={unlimited || busy === `cr-${c.id}` || quotaDraft[c.id] == null} onClick={() => saveQuota(c, false)} className={`${btn} bg-white/10 hover:bg-white/15`}>Set</button>
                             <label className="flex items-center gap-1 text-neutral-300">
-                              <input type="checkbox" checked={unlimited} disabled={busy === `cr-${c.id}`} onChange={(e) => saveQuota(c, e.target.checked, String(c.photo_quota ?? 15))} className="accent-amber-300" />
+                              <input type="checkbox" checked={unlimited} disabled={busy === `cr-${c.id}`} onChange={(e) => saveQuota(c, e.target.checked, String(c.photo_quota ?? REGULAR_PHOTO_QUOTA))} className="accent-amber-300" />
                               Unlimited
                             </label>
                           </div>

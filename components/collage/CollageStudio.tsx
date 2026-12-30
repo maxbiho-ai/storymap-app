@@ -190,7 +190,7 @@ export default function CollageStudio({ pins, defaultTitle, onClose }: { pins: P
       let imageUrl: string | null = null;
       if (currentUserId) {
         try {
-          const slot = await signCollageUpload();
+          const slot = await signCollageUpload(blob);
           await putToR2(slot, blob);
           imageUrl = slot.url;
         } catch (e) {
