@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Map, { Marker, NavigationControl, GeolocateControl, Source, Layer, useMap, type ViewStateChangeEvent, type MapLayerMouseEvent } from "react-map-gl";
+import { trackAction } from "@/lib/trackAction";
 import "mapbox-gl/dist/mapbox-gl.css";
 import type { Photo } from "@/types/photo";
 import { useMapStore, roundBounds, type Bounds } from "@/store/mapStore";
@@ -192,7 +193,10 @@ export default function MapView({ pins, groups, selected, stack, countryCounts, 
       if (countriesOn && m.getLayer("country-fill")) {
         const f = m.queryRenderedFeatures(e.point, { layers: ["country-fill"] })[0];
         const canon = canonicalCountry(f?.properties?.name_en as string | undefined);
-        if (canon && countryCounts.has(canon)) setCountryFilter(canon);
+        if (canon && countryCounts.has(canon)) {
+          trackAction("filter_change");
+          setCountryFilter(canon);
+        }
       }
     },
     [gpsPick, setGpsPickPoint, countriesOn, gpsEdit, setGpsEditPoint, pickMode, setPicked, select, selectedId, countryCounts, setCountryFilter],

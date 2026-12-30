@@ -65,22 +65,22 @@ function MobileControls({ onFitAll, destinationsLabel }: { onFitAll: () => void;
       className={`pointer-events-auto absolute inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-20 flex items-center gap-1.5 md:hidden ${destinationsOpen ? "hidden" : ""}`}
     >
       <div className="absolute bottom-full left-0 mb-1.5 flex gap-1.5">
-        <button type="button" onClick={() => setDiscover(discover === "new" ? null : "new")} aria-pressed={discover === "new"} className={`${mobileBase} ${discover === "new" ? "bg-amber-300 text-neutral-900 ring-amber-200" : "bg-neutral-950/90 text-neutral-100 ring-white/10"}`}>
+        <button data-track="new_photos" type="button" onClick={() => setDiscover(discover === "new" ? null : "new")} aria-pressed={discover === "new"} className={`${mobileBase} ${discover === "new" ? "bg-amber-300 text-neutral-900 ring-amber-200" : "bg-neutral-950/90 text-neutral-100 ring-white/10"}`}>
           <span aria-hidden>🆕</span> New Photos
         </button>
-        <button type="button" onClick={() => setDiscover(discover === "around" ? null : "around")} aria-pressed={discover === "around"} className={`${mobileBase} ${discover === "around" ? "bg-amber-300 text-neutral-900 ring-amber-200" : "bg-neutral-950/90 text-neutral-100 ring-white/10"}`}>
+        <button data-track="around_me" type="button" onClick={() => setDiscover(discover === "around" ? null : "around")} aria-pressed={discover === "around"} className={`${mobileBase} ${discover === "around" ? "bg-amber-300 text-neutral-900 ring-amber-200" : "bg-neutral-950/90 text-neutral-100 ring-white/10"}`}>
           <span aria-hidden>📍</span> Around Me
         </button>
       </div>
-      <button type="button" onClick={() => setDestinationsOpen(true)} className={`${mobileBase} min-w-0 flex-1 justify-start bg-amber-300 text-neutral-900 ring-amber-200 active:bg-amber-200`}>
+      <button data-track="destinations_open" type="button" onClick={() => setDestinationsOpen(true)} className={`${mobileBase} min-w-0 flex-1 justify-start bg-amber-300 text-neutral-900 ring-amber-200 active:bg-amber-200`}>
         <span aria-hidden>☰</span>
         <span className="truncate">{destinationsLabel}</span>
       </button>
-      <button type="button" onClick={() => setViewMode(VIEW_CYCLE[(VIEW_CYCLE.indexOf(view) + 1) % VIEW_CYCLE.length].key)} aria-label={`Map view: ${view.label}. Tap to change`} className={mobileBtn}>
+      <button data-track="view_change" type="button" onClick={() => setViewMode(VIEW_CYCLE[(VIEW_CYCLE.indexOf(view) + 1) % VIEW_CYCLE.length].key)} aria-label={`Map view: ${view.label}. Tap to change`} className={mobileBtn}>
         <span aria-hidden>{view.icon}</span>
         {view.label}
       </button>
-      <button type="button" onClick={() => setMapMode(terrain ? "dark" : STYLE_CYCLE[(styleIdx + 1) % STYLE_CYCLE.length].key)} aria-label={`Map style: ${style.label}. Tap to change`} className={mobileBtn}>
+      <button data-track="view_change" type="button" onClick={() => setMapMode(terrain ? "dark" : STYLE_CYCLE[(styleIdx + 1) % STYLE_CYCLE.length].key)} aria-label={`Map style: ${style.label}. Tap to change`} className={mobileBtn}>
         {style.label}
       </button>
       <button type="button" onClick={onFitAll} aria-label="Fit all pins" className={mobileBtn}>⤢</button>
@@ -89,9 +89,9 @@ function MobileControls({ onFitAll, destinationsLabel }: { onFitAll: () => void;
         {more && (
           <div className="absolute bottom-full right-0 mb-2 w-60 overflow-hidden rounded-2xl border border-white/10 bg-neutral-950/95 py-1 shadow-2xl backdrop-blur">
             <button type="button" onClick={() => setExactGps(!exactGps)} aria-pressed={exactGps} className={row(exactGps)}>◎ Spread Exact GPS <span>{exactGps ? "On" : "Off"}</span></button>
-            <button type="button" onClick={() => setCountriesOn(!countriesOn)} aria-pressed={countriesOn} className={row(countriesOn)}>🌍 Countries <span>{countriesOn ? "On" : "Off"}</span></button>
+            <button data-track="filter_change" type="button" onClick={() => setCountriesOn(!countriesOn)} aria-pressed={countriesOn} className={row(countriesOn)}>🌍 Countries <span>{countriesOn ? "On" : "Off"}</span></button>
             <button type="button" onClick={() => setSunAll(!sunAll)} aria-pressed={sunAll} className={row(sunAll)}>☀ Show Sun Direction <span>{sunAll ? "On" : "Off"}</span></button>
-            <button type="button" onClick={() => setMapMode(terrain ? "satellite" : "terrain")} aria-pressed={terrain} className={row(terrain)}>⛰ 3D terrain <span>{terrain ? "On" : "Off"}</span></button>
+            <button data-track="view_change" type="button" onClick={() => setMapMode(terrain ? "satellite" : "terrain")} aria-pressed={terrain} className={row(terrain)}>⛰ 3D terrain <span>{terrain ? "On" : "Off"}</span></button>
           </div>
         )}
       </div>
@@ -124,7 +124,7 @@ export default function MapToolbar({ onFitAll, disabled, destinationsLabel = "De
     >
       <div role="radiogroup" aria-label="Map view" className="flex rounded-2xl bg-neutral-950/85 p-1 shadow-lg ring-1 ring-white/10 backdrop-blur">
         {MODES.map((m) => (
-          <button
+          <button data-track="view_change"
             key={m.key}
             type="button"
             role="radio"
@@ -137,7 +137,7 @@ export default function MapToolbar({ onFitAll, disabled, destinationsLabel = "De
           </button>
         ))}
       </div>
-      <button
+      <button data-track="new_photos"
         type="button"
         onClick={() => setDiscover(discover === "new" ? null : "new")}
         aria-pressed={discover === "new"}
@@ -146,7 +146,7 @@ export default function MapToolbar({ onFitAll, disabled, destinationsLabel = "De
       >
         🆕 New Photos
       </button>
-      <button
+      <button data-track="around_me"
         type="button"
         onClick={() => setDiscover(discover === "around" ? null : "around")}
         aria-pressed={discover === "around"}
@@ -155,7 +155,7 @@ export default function MapToolbar({ onFitAll, disabled, destinationsLabel = "De
       >
         📍 Around Me
       </button>
-      <button
+      <button data-track="filter_change"
         type="button"
         onClick={() => setCountriesOn(!countriesOn)}
         aria-pressed={countriesOn}

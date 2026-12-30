@@ -46,7 +46,7 @@ export function GoogleCta({ className = "" }: { className?: string }) {
   const { user, busy, error, go } = useGoogle();
   return (
     <div className={className}>
-      <button
+      <button data-track="signin_click"
         type="button"
         onClick={() => void go()}
         disabled={busy}
@@ -233,7 +233,7 @@ function BetaModal({ tier, billing, onClose }: { tier: Tier; billing: Billing; o
             <li key={f} className="flex gap-2"><Check />{f}</li>
           ))}
         </ul>
-        <button
+        <button data-track="signin_click"
           type="button"
           onClick={() => void go()}
           disabled={busy}

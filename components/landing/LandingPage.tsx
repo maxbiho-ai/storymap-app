@@ -110,10 +110,10 @@ export default function LandingPage() {
           </Link>
           <div className="hidden gap-5 text-sm text-neutral-400 sm:flex">
             <a href="#features" className="hover:text-white">Features</a>
-            <a href="#pricing" className="hover:text-white">Pricing</a>
-            <Link href="/?view=routes" className="hover:text-white">Ready Routes</Link>
+            <a data-track="pricing_click" href="#pricing" className="hover:text-white">Pricing</a>
+            <Link data-track="routes_open" href="/?view=routes" className="hover:text-white">Ready Routes</Link>
           </div>
-          <Link href="/map" className="ml-auto rounded-xl bg-white/10 px-3.5 py-2 text-sm font-semibold text-white hover:bg-white/20">Open the map</Link>
+          <Link data-track="map_open" href="/map" className="ml-auto rounded-xl bg-white/10 px-3.5 py-2 text-sm font-semibold text-white hover:bg-white/20">Open the map</Link>
         </div>
       </nav>
 
@@ -132,10 +132,10 @@ export default function LandingPage() {
               Explore real 4K travel photography on an interactive map, check exact GPS &amp; astronomical light phases, and turn inspiration into ready-to-shoot itineraries.
             </p>
             <div className="mt-8 flex flex-wrap items-start gap-3">
-              <Link href="/map" className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-amber-300 px-6 text-base font-semibold text-neutral-950 shadow-lg shadow-amber-300/20 transition hover:bg-amber-200">
+              <Link data-track="map_open" href="/map" className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-amber-300 px-6 text-base font-semibold text-neutral-950 shadow-lg shadow-amber-300/20 transition hover:bg-amber-200">
               <span aria-hidden>🗺️</span> Explore the Live Map
             </Link>
-            <Link href="/map?auth=signup" className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-white/15 px-6 text-base font-semibold text-white transition hover:border-white/30 hover:bg-white/5">
+            <Link data-track="signin_click" href="/map?auth=signup" className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-white/15 px-6 text-base font-semibold text-white transition hover:border-white/30 hover:bg-white/5">
               Sign in / Join Beta
             </Link>
             </div>
@@ -217,10 +217,10 @@ export default function LandingPage() {
         <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Put your best light on the map</h2>
         <p className="mx-auto mt-4 max-w-xl text-neutral-400">Browse the map right away. Want your own photos on it? Sign in and request upload access: every request is reviewed by hand.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/map" className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-amber-300 px-6 text-base font-semibold text-neutral-950 shadow-lg shadow-amber-300/20 transition hover:bg-amber-200">
+          <Link data-track="map_open" href="/map" className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-amber-300 px-6 text-base font-semibold text-neutral-950 shadow-lg shadow-amber-300/20 transition hover:bg-amber-200">
               <span aria-hidden>🗺️</span> Explore the Live Map
             </Link>
-            <Link href="/map?auth=signup" className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-white/15 px-6 text-base font-semibold text-white transition hover:border-white/30 hover:bg-white/5">
+            <Link data-track="signin_click" href="/map?auth=signup" className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-white/15 px-6 text-base font-semibold text-white transition hover:border-white/30 hover:bg-white/5">
               Sign in / Join Beta
             </Link>
         </div>

@@ -44,7 +44,7 @@ export default function AuthButton({ user, loading, onLogin, onSignOut, onAdmin,
 
   if (!user && mobile) {
     return (
-      <button type="button" onClick={onLogin} className="flex h-[46px] shrink-0 items-center whitespace-nowrap rounded-2xl bg-white px-3 text-xs font-bold text-neutral-900 shadow-lg active:bg-neutral-200">
+      <button data-track="signin_click" type="button" onClick={onLogin} className="flex h-[46px] shrink-0 items-center whitespace-nowrap rounded-2xl bg-white px-3 text-xs font-bold text-neutral-900 shadow-lg active:bg-neutral-200">
         Sign in
       </button>
     );
@@ -52,7 +52,7 @@ export default function AuthButton({ user, loading, onLogin, onSignOut, onAdmin,
 
   if (!user) {
     return (
-      <button
+      <button data-track="signin_click"
         type="button"
         onClick={onLogin}
         className={`${TB_BASE} ${TB_IDLE} px-3`}

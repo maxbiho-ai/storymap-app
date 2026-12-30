@@ -194,7 +194,7 @@ export default function ReadyRoutePanel() {
           {/* One-click actions, for everyone */}
           <div className="flex flex-wrap items-center gap-1.5">
             {gmaps && (
-              <a href={gmaps} target="_blank" rel="noopener noreferrer" title={stops.length > GOOGLE_MAPS_MAX_STOPS ? `Google Maps takes the first ${GOOGLE_MAPS_MAX_STOPS} stops; each day has its own link below` : undefined} className={`${btn} bg-amber-300 text-neutral-900 hover:bg-amber-200`}>
+              <a data-track="external_link" href={gmaps} target="_blank" rel="noopener noreferrer" title={stops.length > GOOGLE_MAPS_MAX_STOPS ? `Google Maps takes the first ${GOOGLE_MAPS_MAX_STOPS} stops; each day has its own link below` : undefined} className={`${btn} bg-amber-300 text-neutral-900 hover:bg-amber-200`}>
                 Open in Google Maps
               </a>
             )}
@@ -230,7 +230,7 @@ export default function ReadyRoutePanel() {
                   <ul aria-hidden className="pointer-events-none select-none space-y-1.5 text-xs text-neutral-200 blur-[5px]">
                     {lockedTips.slice(0, 3).map((t, i) => <li key={i}>{TIP_ICON[t.kind] ?? "📷"} {t.text}</li>)}
                   </ul>
-                  <button type="button" onClick={requestLogin} className="absolute inset-0 flex items-center justify-center rounded-xl bg-neutral-950/40 px-3 text-center text-xs font-semibold text-amber-200 hover:text-amber-100">
+                  <button data-track="signin_click" type="button" onClick={requestLogin} className="absolute inset-0 flex items-center justify-center rounded-xl bg-neutral-950/40 px-3 text-center text-xs font-semibold text-amber-200 hover:text-amber-100">
                     🔓 Sign in free to unlock all pro photo tips &amp; GPX/Excel export ({lockedTips.length} more)
                   </button>
                 </div>
@@ -248,7 +248,7 @@ export default function ReadyRoutePanel() {
                   <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
                   <h3 className="text-xs font-semibold">Day {di + 1}{d.title ? ` · ${d.title}` : ""}</h3>
                   <span className="text-[11px] text-neutral-500">{d.stops.length} stops</span>
-                  {dayMaps && d.stops.length > 1 && <a href={dayMaps} target="_blank" rel="noopener noreferrer" className="ml-auto text-[11px] text-amber-300 hover:underline">Day in Google Maps ↗</a>}
+                  {dayMaps && d.stops.length > 1 && <a data-track="external_link" href={dayMaps} target="_blank" rel="noopener noreferrer" className="ml-auto text-[11px] text-amber-300 hover:underline">Day in Google Maps ↗</a>}
                 </div>
                 <ol className="space-y-1">
                   {d.stops.map((s, si) => {
@@ -260,7 +260,7 @@ export default function ReadyRoutePanel() {
                             {leg.mode === "walk" ? "🚶 walk" : "🚗 drive"} {fmtKm(leg.km)} · ≈ {fmtMinutes(leg.minutes)}
                           </p>
                         )}
-                        <button
+                        <button data-track="pin_click"
                           type="button"
                           onClick={() => map?.flyTo({ center: [s.longitude, s.latitude], zoom: Math.max(map.getZoom(), 13), duration: 1200, essential: true })}
                           className="flex w-full items-start gap-2 rounded-xl bg-white/[0.04] p-2 text-start hover:bg-white/[0.08]"

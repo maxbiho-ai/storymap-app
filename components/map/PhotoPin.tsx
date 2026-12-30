@@ -44,7 +44,7 @@ function PhotoPin({ photo, longitude, latitude, count = 1, position, highlighted
         onSelect(photo.id);
       }}
     >
-      <button
+      <button data-track="pin_click"
         type="button"
         aria-label={`${photo.location_name ?? photo.title ?? "Photo"}${many ? `, ${count} photos` : ""}`}
         onMouseEnter={() => onHover(photo.id)}

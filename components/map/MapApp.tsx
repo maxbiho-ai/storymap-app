@@ -783,7 +783,7 @@ function StoryMap() {
           {filterPills}
         </div>
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 pt-0.5">
-          <button
+          <button data-track="book_open"
             type="button"
             onClick={onBookButton}
             aria-pressed={bookOpen}
@@ -793,7 +793,7 @@ function StoryMap() {
             <span aria-hidden className="text-[13px]">📖</span>
             <span>Book</span>
           </button>
-          <button
+          <button data-track="routes_open"
             type="button"
             onClick={() => setRoutesGalleryOpen(true)}
             aria-pressed={Boolean(activeRoute)}
@@ -804,7 +804,7 @@ function StoryMap() {
             <span className="lg:hidden">Routes</span>
             {!ROUTES_PUBLIC && !access.isAdmin && <span className="rounded bg-amber-300 px-1 text-[9px] font-bold leading-4 text-neutral-900">SOON</span>}
           </button>
-          <button
+          <button data-track="trip_planner"
             type="button"
             onClick={toggleTrip}
             aria-pressed={tripOpen}
@@ -819,7 +819,7 @@ function StoryMap() {
             <span className="hidden 2xl:inline">Import AI Itinerary</span>
             <span className="2xl:hidden">Import AI</span>
           </button>
-          <button type="button" onClick={toggleUpload} className={`${TB_BASE} ${TB_PRIMARY} px-3`}>
+          <button data-track="upload_click" type="button" onClick={toggleUpload} className={`${TB_BASE} ${TB_PRIMARY} px-3`}>
             <span className="text-base leading-none">+</span>
             <span className="hidden sm:inline">Upload</span>
           </button>
@@ -846,7 +846,7 @@ function StoryMap() {
             </button>
             {/* Signed out, "My Photos" could only ask to sign in: the Sign in button takes its place */}
             {(user || authLoading) && (
-            <button
+            <button data-track="filter_change"
               type="button"
               onClick={toggleMine}
               aria-pressed={myPhotosOnly && Boolean(myUserId)}
@@ -916,7 +916,7 @@ function StoryMap() {
                       <h3 className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Popular tags</h3>
                       <div className="flex flex-wrap gap-1.5">
                         {popularTags.filter((t) => !filters.tags.includes(t.tag)).slice(0, 10).map((t) => (
-                          <button key={t.tag} type="button" onClick={() => setFilters({ ...filters, tags: [...filters.tags, t.tag] })} className="min-h-10 rounded-full border border-white/15 px-3 text-xs text-neutral-200 active:bg-white/10">
+                          <button data-track="filter_change" key={t.tag} type="button" onClick={() => setFilters({ ...filters, tags: [...filters.tags, t.tag] })} className="min-h-10 rounded-full border border-white/15 px-3 text-xs text-neutral-200 active:bg-white/10">
                             #{t.tag}
                           </button>
                         ))}
@@ -942,24 +942,24 @@ function StoryMap() {
                       </div>
                     ) : (
                       !authLoading && (
-                        <button type="button" onClick={() => { setMobilePanel(null); setUploadAfterLogin(false); setAuthOpen(true); }} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-white text-sm font-bold text-neutral-900 active:bg-neutral-200">
+                        <button data-track="signin_click" type="button" onClick={() => { setMobilePanel(null); setUploadAfterLogin(false); setAuthOpen(true); }} className="flex min-h-12 w-full items-center justify-center rounded-xl bg-white text-sm font-bold text-neutral-900 active:bg-neutral-200">
                           Sign in
                         </button>
                       )
                     )}
-                    <button type="button" onClick={() => { setMobilePanel(null); toggleUpload(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-amber-300 px-4 text-sm font-semibold text-neutral-900">
+                    <button data-track="upload_click" type="button" onClick={() => { setMobilePanel(null); toggleUpload(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-amber-300 px-4 text-sm font-semibold text-neutral-900">
                       <span className="text-lg leading-none">+</span> {user && !accessLoading && !canUploadNow ? "Request upload access" : "Upload photos"}
                     </button>
-                    <button type="button" onClick={() => { setMobilePanel(null); toggleTrip(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
+                    <button data-track="trip_planner" type="button" onClick={() => { setMobilePanel(null); toggleTrip(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>🧭</span> Plan a Photo Trip
                     </button>
                     <button type="button" onClick={() => { setMobilePanel(null); useImportStore.getState().openModal("paste"); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>✨</span> Import AI Itinerary
                     </button>
-                    <button type="button" onClick={() => { setMobilePanel(null); onBookButton(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
+                    <button data-track="book_open" type="button" onClick={() => { setMobilePanel(null); onBookButton(); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>📖</span> StoryBook{filteredSpec ? <span className="ml-auto text-xs font-normal text-amber-300">current results</span> : null}
                     </button>
-                    <button type="button" onClick={() => { setMobilePanel(null); setRoutesGalleryOpen(true); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
+                    <button data-track="routes_open" type="button" onClick={() => { setMobilePanel(null); setRoutesGalleryOpen(true); }} className="flex min-h-11 w-full items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-semibold">
                       <span aria-hidden>🗺️</span> Ready Routes
                       {!ROUTES_PUBLIC && !access.isAdmin && <span className="ml-auto rounded bg-amber-300 px-1.5 py-0.5 text-[10px] font-bold text-neutral-900">SOON</span>}
                     </button>

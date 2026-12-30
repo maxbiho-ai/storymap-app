@@ -163,7 +163,7 @@ export default function CountryLayer({ counts, visited, pills, active, enabled, 
               onPick(p.name);
             }}
           >
-            <button
+            <button data-track="filter_change"
               type="button"
               title={`Show ${p.name}`}
               className="cursor-pointer whitespace-nowrap rounded-full bg-neutral-950/80 px-2.5 py-1 text-[11px] font-semibold text-white shadow-lg ring-1 ring-amber-300/50 backdrop-blur transition hover:bg-neutral-900"

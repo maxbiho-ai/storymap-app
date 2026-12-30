@@ -214,7 +214,7 @@ function NewPhotos({ onClose }: { onClose: () => void }) {
         <ul className="flex gap-2 md:flex-col md:gap-1">
           {visible.map((p) => (
             <li key={p.id} className="w-36 shrink-0 md:w-auto">
-              <button
+              <button data-track="photo_open"
                 type="button"
                 onClick={() => open(p)}
                 className={`flex w-full flex-col gap-1.5 rounded-xl p-1.5 text-start hover:bg-white/5 md:flex-row md:items-center md:gap-3 ${selectedId === p.id ? "bg-white/10" : ""}`}
@@ -371,7 +371,7 @@ function AroundMe({ onClose, toast }: { onClose: () => void; toast: (m: string) 
         <ul className="space-y-1">
           {nearby.map(({ photo: p, km }) => (
             <li key={p.id} className={`rounded-xl p-1.5 ${selectedId === p.id ? "bg-white/10" : "hover:bg-white/5"}`}>
-              <button type="button" onClick={() => open(p)} className="flex w-full items-center gap-2.5 text-start">
+              <button data-track="photo_open" type="button" onClick={() => open(p)} className="flex w-full items-center gap-2.5 text-start">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.thumb_url ?? p.photo_url} alt={photoAlt(p)} loading="lazy" className="h-12 w-12 shrink-0 rounded-lg bg-neutral-800 object-cover" />
                 <span className="min-w-0 flex-1">
@@ -383,7 +383,7 @@ function AroundMe({ onClose, toast }: { onClose: () => void; toast: (m: string) 
                 </span>
               </button>
               <div className="mt-1.5 flex gap-1.5 ps-14">
-                <a href={directions(p)} target="_blank" rel="noopener noreferrer" className="flex min-h-8 items-center rounded-lg bg-white/10 px-2.5 text-[11px] font-semibold hover:bg-white/20">
+                <a data-track="external_link" href={directions(p)} target="_blank" rel="noopener noreferrer" className="flex min-h-8 items-center rounded-lg bg-white/10 px-2.5 text-[11px] font-semibold hover:bg-white/20">
                   🧭 Directions
                 </a>
                 <button type="button" onClick={() => addToTrip(p)} className="min-h-8 rounded-lg bg-white/10 px-2.5 text-[11px] font-semibold hover:bg-white/20">

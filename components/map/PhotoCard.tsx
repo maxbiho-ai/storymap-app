@@ -61,10 +61,11 @@ const Icon = {
   ),
 };
 
-function IconButton({ label, onClick, children, active }: { label: string; onClick: () => void; children: React.ReactNode; active?: boolean }) {
+function IconButton({ label, onClick, children, active, track }: { label: string; onClick: () => void; children: React.ReactNode; active?: boolean; track?: string }) {
   return (
     <button
       type="button"
+      data-track={track}
       onClick={onClick}
       aria-label={label}
       title={label}
@@ -206,7 +207,7 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={photo.thumb_url ?? photo.photo_url} alt="" className="absolute inset-0 h-full w-full scale-105 object-cover blur-sm" />
         )}
-        <button type="button" onClick={() => setLightbox(true)} className="absolute inset-0 cursor-zoom-in" aria-label="Open photo full screen">
+        <button data-track="photo_open" type="button" onClick={() => setLightbox(true)} className="absolute inset-0 cursor-zoom-in" aria-label="Open photo full screen">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img key={images[idx]} src={images[idx]} alt={photoAlt(photo)} className="h-full w-full bg-neutral-900 object-cover" />
         </button>
@@ -214,7 +215,7 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
 
         {/* Photographer badge: click → only this photographer's photos */}
         {photo.photographer_name && (
-          <button
+          <button data-track="filter_change"
             type="button"
             onClick={filterByPhotographer}
             title={activePhotographer === photo.photographer_name ? "Show all photographers" : `Show only photos by ${photo.photographer_name}`}
@@ -373,7 +374,7 @@ export default function PhotoCard({ photo, stack: stackProp, onClose }: Props) {
             {copied === "gps" ? Icon.check : Icon.copy}
           </IconButton>
           {!gpsVague && (
-            <IconButton label="Open in Street View" onClick={() => window.open(streetViewUrl(photo.latitude, photo.longitude), "_blank", "noopener,noreferrer")}>
+            <IconButton track="external_link" label="Open in Street View" onClick={() => window.open(streetViewUrl(photo.latitude, photo.longitude), "_blank", "noopener,noreferrer")}>
               {Icon.street}
             </IconButton>
           )}

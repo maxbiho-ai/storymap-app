@@ -443,7 +443,7 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
               <ul className="space-y-0.5">
                 {saved.map((t) => (
                   <li key={t.id} className="flex items-center gap-1">
-                    <button type="button" onClick={() => doLoad(t.id)} className="min-w-0 flex-1 rounded-lg px-2 py-1 text-start hover:bg-white/10">
+                    <button data-track="trip_select" type="button" onClick={() => doLoad(t.id)} className="min-w-0 flex-1 rounded-lg px-2 py-1 text-start hover:bg-white/10">
                       <span className="block truncate text-xs font-medium">{t.name}</span>
                       <span className="block text-[10px] text-neutral-500">{t.start_date} → {t.end_date}</span>
                     </button>
@@ -481,7 +481,7 @@ export default function TripPlanner({ user, onRequireLogin, isAdmin = false }: {
                   />
                 </label>
                 {mapsUrl && day.stops.length > 1 && (
-                  <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-amber-200 hover:underline">Google Maps ↗</a>
+                  <a data-track="external_link" href={mapsUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-amber-200 hover:underline">Google Maps ↗</a>
                 )}
               </header>
 

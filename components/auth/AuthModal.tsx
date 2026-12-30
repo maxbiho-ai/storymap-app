@@ -156,7 +156,7 @@ export default function AuthModal({ open, onClose, initialMode = "login", recove
         {(mode === "login" || mode === "signup") && (
           <>
             <div className="space-y-2">
-              <button type="button" disabled={busy} onClick={() => void oauth("google")} className={social}>
+              <button data-track="signin_click" type="button" disabled={busy} onClick={() => void oauth("google")} className={social}>
                 <GoogleLogo /> Continue with Google
               </button>
             </div>
@@ -237,7 +237,7 @@ export default function AuthModal({ open, onClose, initialMode = "login", recove
           {error && <p className="rounded-lg bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</p>}
           {notice && <p className="rounded-lg bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">{notice}</p>}
 
-          <button
+          <button data-track="signin_submit"
             type="submit"
             disabled={busy}
             className="w-full rounded-xl bg-amber-300 py-2.5 text-sm font-semibold text-neutral-900 transition hover:bg-amber-200 disabled:opacity-50"

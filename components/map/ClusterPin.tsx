@@ -31,7 +31,7 @@ function ClusterPin({ longitude, latitude, count, preview, onClick, dimmed }: Pr
         onClick();
       }}
     >
-      <button
+      <button data-track="pin_click"
         type="button"
         aria-label={`${count} photos, click to browse`}
         className="relative cursor-pointer transition-transform hover:scale-110"

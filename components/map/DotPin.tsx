@@ -28,7 +28,7 @@ function DotPin({ longitude, latitude, count, active, dimmed, onClick, onHover }
         onClick();
       }}
     >
-      <button
+      <button data-track="pin_click"
         type="button"
         aria-label={`${count} photo${count === 1 ? "" : "s"}`}
         onMouseEnter={() => onHover(true)}

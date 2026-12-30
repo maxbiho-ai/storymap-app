@@ -25,7 +25,7 @@ export default function SearchSignInPrompt({ onClose }: { onClose: () => void })
         <p className="min-w-0 flex-1 text-sm">Sign in with Google to search, upload your photos and build your Photo Map - free.</p>
         <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-2xl leading-none text-neutral-500 hover:bg-white/10 hover:text-white">×</button>
       </div>
-      <button type="button" disabled={busy} onClick={() => void signIn()} className="mt-3 flex min-h-11 w-full items-center justify-center gap-3 rounded-xl bg-white px-4 text-sm font-semibold text-neutral-900 hover:bg-neutral-200 disabled:opacity-50">
+      <button data-track="signin_click" type="button" disabled={busy} onClick={() => void signIn()} className="mt-3 flex min-h-11 w-full items-center justify-center gap-3 rounded-xl bg-white px-4 text-sm font-semibold text-neutral-900 hover:bg-neutral-200 disabled:opacity-50">
         <svg viewBox="0 0 48 48" className="h-5 w-5 shrink-0" aria-hidden>
           <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3A12 12 0 1112 24a12 12 0 018-3l5.7-5.7A20 20 0 1044 24c0-1.3-.1-2.6-.4-3.9z" />
           <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8A12 12 0 0124 12c3 0 5.8 1.1 8 3l5.7-5.7A20 20 0 006.3 14.7z" />

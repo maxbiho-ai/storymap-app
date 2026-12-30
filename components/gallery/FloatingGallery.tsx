@@ -216,7 +216,7 @@ export default function FloatingGallery({ gridPins, matchCount, summary, totalPi
                             <path d="M7 4l7 6-7 6z" />
                           </svg>
                         </button>
-                        <button
+                        <button data-track="filter_change"
                           type="button"
                           disabled={c.name === "Other places"}
                           onClick={() => {
@@ -237,7 +237,7 @@ export default function FloatingGallery({ gridPins, matchCount, summary, totalPi
                         <ul className="space-y-0.5 px-1.5 pb-2">
                           {shown.map((pl) => (
                             <li key={pl.name}>
-                              <button
+                              <button data-track="pin_click"
                                 type="button"
                                 onClick={() => openPlace(pl)}
                                 onMouseEnter={() => setHovered(pl.cover.id)}
@@ -280,7 +280,7 @@ export default function FloatingGallery({ gridPins, matchCount, summary, totalPi
                 const active = hoveredId === p.id || selectedId === p.id;
                 return (
                   <li key={p.id}>
-                    <button
+                    <button data-track="photo_open"
                       type="button"
                       onMouseEnter={() => setHovered(p.id)}
                       onMouseLeave={() => setHovered(null)}

@@ -82,7 +82,7 @@ export default function ReadyRoutesGallery() {
         {countries.length > 1 && (
           <div className="flex flex-wrap gap-1.5 px-5 pt-3">
             {[null, ...countries].map((c) => (
-              <button key={c ?? "all"} type="button" onClick={() => setCountry(c)} aria-pressed={country === c} className={`rounded-full px-3 py-1 text-xs font-semibold ${country === c ? "bg-amber-300 text-neutral-900" : "bg-white/10 text-neutral-200 hover:bg-white/20"}`}>
+              <button data-track="filter_change" key={c ?? "all"} type="button" onClick={() => setCountry(c)} aria-pressed={country === c} className={`rounded-full px-3 py-1 text-xs font-semibold ${country === c ? "bg-amber-300 text-neutral-900" : "bg-white/10 text-neutral-200 hover:bg-white/20"}`}>
                 {c ?? "All"}
               </button>
             ))}
@@ -136,7 +136,7 @@ function RouteCard({ route: r, onOpen, admin }: { route: CuratedRoute; onOpen: (
   const km = routeDistanceKm(r);
   return (
     <div className="relative h-full">
-    <button type="button" onClick={onOpen} className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] text-start transition hover:border-amber-300/50 hover:bg-white/[0.06]">
+    <button data-track="trip_select" type="button" onClick={onOpen} className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] text-start transition hover:border-amber-300/50 hover:bg-white/[0.06]">
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-800">
         {r.cover_url && (
           // eslint-disable-next-line @next/next/no-img-element
