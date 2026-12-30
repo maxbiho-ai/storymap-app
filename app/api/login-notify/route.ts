@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     if (!due.due) return answer(due.done === true);
     try {
       const name = profile?.full_name || (user.user_metadata?.full_name as string | undefined);
-      await sendAdminTelegram(`StoryMap: ${due.is_new ? "new user" : "sign-in"} — ${alertWho(user.email, name)}${own ? " (Admin)" : ""}`);
+      await sendAdminTelegram(`StoryMap: ${due.is_new ? "new user" : "sign-in"} — ${alertWho(user.email, name)}${own ? " (Admin)" : ""}`, process.env.STATS_TELEGRAM_BOT_TOKEN ?? "");
     } catch (err) {
       await db.rpc("login_alert_failed", { p_uid: user.id });
       throw err;

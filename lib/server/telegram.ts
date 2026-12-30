@@ -14,8 +14,7 @@ export function alertWho(email: string | null | undefined, name?: string | null)
   return [email || "(no email)", clean].filter(Boolean).join(" · ");
 }
 
-export async function sendAdminTelegram(text: string): Promise<void> {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
+export async function sendAdminTelegram(text: string, token = process.env.TELEGRAM_BOT_TOKEN): Promise<void> {
   const chat = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) return;
   // The URL holds the token: never put it in an error message
